@@ -122,6 +122,7 @@ already do it):
 ```
 mcp__plugin_auto_auto__auto_list, mcp__plugin_auto_auto__auto_get,
 mcp__plugin_auto_auto__auto_search, mcp__plugin_auto_auto__auto_status,
+mcp__plugin_auto_auto__auto_images, mcp__plugin_auto_auto__auto_vulnerability,
 mcp__plugin_auto_auto__auto_schema, mcp__plugin_auto_auto__auto_overview,
 mcp__plugin_auto_auto__auto_here, mcp__plugin_auto_auto__auto_deploy_repos
 ```

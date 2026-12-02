@@ -55,6 +55,18 @@ pub struct ListQuery {
     pub all: bool,
 }
 
+/// Filters for the image overview.
+#[derive(Debug, Default, Clone)]
+pub struct ImagesQuery {
+    /// Application name or id.
+    pub application: Option<String>,
+    /// Service name or id.
+    pub service: Option<String>,
+    /// Only images with a vulnerability that has a fix.
+    pub fixable: bool,
+    pub kev: bool,
+}
+
 /// Server-side actions that are not plain CRUD.
 #[derive(Debug, Clone)]
 pub enum Action {
@@ -64,6 +76,7 @@ pub enum Action {
     SyncKuma { id: Option<String> },
     SyncDomains,
     SyncOutline { kind: EntityKind, id: String },
+    PollImages { id: Option<String> },
 }
 
 pub struct Ops {
@@ -314,6 +327,48 @@ impl Ops {
             })
     }
 
+    /// Every application/service image with the state of its build: base, fixable
+    /// vulnerabilities in system packages and in app dependencies.
+    pub async fn images(&self, query: &ImagesQuery) -> Result<Value> {
+        let mut params: Vec<(String, String)> = Vec::new();
+        if let Some(key) = &query.application {
+            params.push((
+                "application_id".into(),
+                self.id(EntityKind::Applications, key).await?,
+            ));
+        }
+        if let Some(key) = &query.service {
+            params.push((
+                "service_id".into(),
+                self.id(EntityKind::Services, key).await?,
+            ));
+        }
+        if query.fixable {
+            params.push(("fixable".into(), "true".into()));
+        }
+        if query.kev {
+            params.push(("kev".into(), "true".into()));
+        }
+        self.get_json("/images/overview", &params)
+            .await
+            .map_err(too_old_for_images)
+    }
+
+    /// Which applications and services have a vulnerability (by id) or a fixable
+    /// vulnerability in a package.
+    pub async fn vulnerability(&self, id: Option<&str>, package: Option<&str>) -> Result<Value> {
+        let params: Vec<(String, String)> = [("id", id), ("package", package)]
+            .into_iter()
+            .filter_map(|(key, value)| value.map(|v| (key.to_string(), v.to_string())))
+            .collect();
+        if params.is_empty() {
+            return Err(eyre!("give a vulnerability id or a package"));
+        }
+        self.get_json("/images/vulnerabilities", &params)
+            .await
+            .map_err(too_old_for_images)
+    }
+
     pub async fn search(&self, query: &str) -> Result<Value> {
         self.get_json("/search", &[("q".to_string(), query.to_string())])
             .await
@@ -458,6 +513,11 @@ impl Ops {
                 let id = self.id(kind, &id).await?;
                 (Method::POST, format!("/{}/{id}/sync-outline", kind.path()))
             }
+            Action::PollImages { id: None } => (Method::POST, "/images/poll".into()),
+            Action::PollImages { id: Some(key) } => {
+                let id = self.id(EntityKind::Images, &key).await?;
+                (Method::POST, format!("/images/{id}/poll"))
+            }
         };
         self.client.call(method, &path, &[], None).await
     }
@@ -511,6 +571,13 @@ pub fn is_status(error: &color_eyre::Report, status: u16) -> bool {
     error
         .downcast_ref::<ApiError>()
         .is_some_and(|e| e.status == status)
+}
+
+fn too_old_for_images(error: color_eyre::Report) -> color_eyre::Report {
+    match is_status(&error, 404) {
+        true => eyre!("the server is too old for image tracking: update auto"),
+        false => error,
+    }
 }
 
 #[cfg(test)]

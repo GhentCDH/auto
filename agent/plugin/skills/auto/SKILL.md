@@ -41,6 +41,11 @@ setup steps they do not need.
 | Live DNS records of a domain | `auto_dns` |
 | Run one healthcheck now | `auto_run_healthcheck` |
 | Which app or service is this git repo? | `auto_here` with the project's path |
+| Is app X vulnerable? Is its base image current? | `auto_images` with `application` (or `service`) |
+| Which images have fixable vulnerabilities? | `auto_images` with `fixable: true` (or `kev: true`) |
+| Are all containers fixed for CVE-X? Which apps run PHP with a fix pending? | `auto_vulnerability` with `id` or `package` |
+| Every vulnerability of one image, its base, rebuild command | `auto_get` (entity `images`) |
+| Poll and scan images now | `auto_sync` (target `images`) |
 | Is auto complete and up to date for this repo/app? | use the `auto:audit` skill |
 | How is X served? Proxy, load balancer, Nomad job? | see "How a site is served" below |
 
@@ -50,8 +55,8 @@ ids: pick one and call the tool again.
 
 ## Entities and results
 
-Entities: `applications`, `services`, `infra`, `domains`, `people`, `shares`,
-`stacks`, `healthchecks`, `notes`.
+Entities: `applications`, `services`, `images`, `infra`, `domains`, `people`,
+`shares`, `stacks`, `healthchecks`, `notes`.
 
 - `auto_list` returns `{data: [...], total, page, per_page, total_pages}`.
   Without `all: true` you get one page of 50. Relations are shown as names;
@@ -62,6 +67,11 @@ Entities: `applications`, `services`, `infra`, `domains`, `people`, `shares`,
     `contribution_type`: developer, maintainer, project_owner, stakeholder),
     `network_shares`, `stacks`, `healthchecks`, `notes`
   - services: `applications`, `infra`, `healthchecks`
+  - images: `tags` (each with `build`: `base`, `base_status` current/behind/pending/unknown,
+    `lineage` (the base chain, nearest first: per base the `used` build and the tag's
+    `current` build, each with `digest` and `created`), `runtimes`, `vulnerabilities`
+    with `category`), `applications`, `services`, `dependents` (image tags built on
+    this image: `image_name`, `tag`, `base_tag`, `status`), `rebuild_command`; applications and services have an `images` array (`name`, `tag`)
   - infra: `ips`, `domain`, `applications`, `services`, `healthchecks`,
     `pointing_domains`
   - domains: `target_application_name` / `target_service_name` /
@@ -119,6 +129,44 @@ and 3) and say which repo holds the exact config.
      template) and one `<env>.vars.yaml` per environment, which holds most
      values (domains, image, ports). Nomad apps do not pass the Caddy load
      balancer.
+
+## Container images and vulnerabilities
+
+Auto follows the image tag every application or service runs, finds the base image of each
+build, and scans it with Grype. Only vulnerabilities with a fix are listed; the rest is a
+count (`not_fixable`). Auto does not say how to fix a vulnerability; it gives the facts
+below. Summarize them, do not dump a list of CVEs:
+
+- Sort by `risk`, and mention `kev` (known exploited) ones first.
+- `category: system` (`fixable_system`): a distro package or runtime, from the base image or
+  the image's own layers. `category: app` (`fixable_app`): a language package from a lockfile
+  (composer, uv, npm). Each row has the `installed` and `fixed` versions.
+- `base_status: behind`: the base tag has a newer build than the one this build used, so a
+  rebuild picks up its fixes. Give the `rebuild_command` (`gh workflow run ... -f
+  rebuild=true`); it starts a GitHub workflow, so run it only after the user says yes. The
+  shared workflow also rebuilds every week.
+- `base_status: current` only means the base tag has no newer build. It does not mean a
+  rebuild is useless: for distro packages, the fixed version is usually already in the
+  distro's repository (Alpine, Debian) before the base image is republished. A rebuild
+  without cache gets it when the Dockerfile upgrades packages (`apk upgrade`, `apt-get
+  upgrade`) or installs them itself. Check the Dockerfile when you have the repo.
+- When the fixed version is a newer minor or major (often an end-of-life branch), only a
+  newer `FROM` helps. Say this is your reading of the versions, not something auto knows.
+- An app fix: in that repo, offer to update the dependency in the lockfile.
+- After a rebuild, the new image runs only after a restart. Nomad:
+  `nomad job restart -namespace <namespace> <job>` (the Nexus proxy can serve the old digest
+  for up to 24 hours). Docker hosts: `docker compose up -d --pull always --wait` in the app's
+  directory.
+- `base_status: pending`: auto has not polled the base tag yet; it does not know whether
+  the base is behind. Do not say the base is up to date. Offer `auto_sync` (target
+  `images`).
+- `base_status: unknown` or no `rebuild_command` means the image was not built with
+  GhentCDH's shared publish workflow (no provenance, no workflow label). Recommend moving the
+  repo to it; when the `workflows:docker-publish` skill is available, use it to set that up.
+- In an application's repo (`auto_here` found the record), use `auto_images` with its name
+  to check its images. When it has no image linked, offer to link one: `auto_link` entity
+  `applications`, relation `images`, `other` the image name (create it first with
+  `auto_create` entity `images`, `name` like `ghcr.io/ghentcdh/app`), body `{tag}`.
 
 ## Changing data: always confirm first
 

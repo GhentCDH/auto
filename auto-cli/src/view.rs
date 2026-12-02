@@ -30,6 +30,11 @@ pub fn columns(kind: EntityKind) -> &'static [(&'static str, &'static str)] {
             ("Status", "status"),
             ("Description", "description"),
         ],
+        EntityKind::Images => &[
+            ("Name", "name"),
+            ("Source repo", "source_repo"),
+            ("Workflow", "workflow"),
+        ],
         EntityKind::Infra => &[
             ("Name", "name"),
             ("Type", "infra_type"),
@@ -141,6 +146,7 @@ pub fn section_kind(section: &str) -> Option<EntityKind> {
     Some(match section {
         "applications" => EntityKind::Applications,
         "services" => EntityKind::Services,
+        "images" => EntityKind::Images,
         "infra" => EntityKind::Infra,
         "domains" => EntityKind::Domains,
         "people" => EntityKind::People,

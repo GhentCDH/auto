@@ -10,7 +10,7 @@ use serde_json::{Map, Value, json};
 use crate::api::{ApiClient, EntityKind};
 use crate::config;
 use crate::openapi::{self, Field};
-use crate::ops::{Action, ListQuery, Ops, Request};
+use crate::ops::{Action, ImagesQuery, ListQuery, Ops, Request};
 use crate::output::{self, Format};
 use crate::session_store;
 use crate::view::row_label;
@@ -87,6 +87,32 @@ pub enum Command {
         /// Only these states (down, pending, unknown, maintenance, up, disabled).
         #[arg(short, long, value_delimiter = ',', conflicts_with = "problems")]
         state: Vec<String>,
+    },
+    /// Container images of applications and services: the base image and fixable
+    /// vulnerabilities, split into system packages and app dependencies.
+    Images {
+        /// Only this application (name or id).
+        #[arg(short, long, conflicts_with = "service")]
+        application: Option<String>,
+        /// Only this service (name or id).
+        #[arg(short, long)]
+        service: Option<String>,
+        /// Only images with a vulnerability that has a fix.
+        #[arg(long)]
+        fixable: bool,
+        /// Only images with a known exploited vulnerability.
+        #[arg(long)]
+        kev: bool,
+    },
+    /// Which applications and services have a vulnerability, by id (CVE-..., GHSA-...)
+    /// or by package (`--package php`).
+    Vuln {
+        /// Vulnerability id, e.g. CVE-2026-115560.
+        #[arg(required_unless_present = "package")]
+        id: Option<String>,
+        /// Part of a package name instead, e.g. php or openssl.
+        #[arg(short, long, conflicts_with = "id")]
+        package: Option<String>,
     },
     /// Show the fields, filters and link relations of an entity, read from
     /// the server's OpenAPI document. Without an entity, list the entities.
@@ -210,6 +236,8 @@ pub enum SyncCommand {
     Domains,
     /// Push the overview of an application or service to Outline.
     Outline { entity: EntityKind, id: String },
+    /// Poll image tags and scan new builds (all images, or one).
+    Images { id: Option<String> },
 }
 
 #[derive(Debug, Args)]
@@ -309,6 +337,24 @@ pub async fn run(command: Command, global: &Global) -> Result<()> {
                 false => state,
             };
             output::status(&ops.status(&states).await?, format)?;
+        }
+        Command::Images {
+            application,
+            service,
+            fixable,
+            kev,
+        } => {
+            let query = ImagesQuery {
+                application,
+                service,
+                fixable,
+                kev,
+            };
+            output::images(&ops.images(&query).await?, format)?;
+        }
+        Command::Vuln { id, package } => {
+            let result = ops.vulnerability(id.as_deref(), package.as_deref()).await?;
+            output::vulnerability(&result, format)?;
         }
         Command::Schema { entity: None } => {
             let entities: Vec<&str> = EntityKind::ALL.iter().map(|k| k.path()).collect();
@@ -438,6 +484,7 @@ pub async fn run(command: Command, global: &Global) -> Result<()> {
                 SyncCommand::Kuma { id } => Action::SyncKuma { id },
                 SyncCommand::Domains => Action::SyncDomains,
                 SyncCommand::Outline { entity, id } => Action::SyncOutline { kind: entity, id },
+                SyncCommand::Images { id } => Action::PollImages { id },
             };
             let result = ops.action(action).await?;
             output::value(&result, format)?;

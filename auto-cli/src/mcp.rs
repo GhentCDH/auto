@@ -21,7 +21,7 @@ use crate::api::{ApiClient, EntityKind};
 use crate::cli::PROBLEM_STATES;
 use crate::config::{Config, DEPLOY_REPOS_HELP};
 use crate::here;
-use crate::ops::{Action, ListQuery, Ops};
+use crate::ops::{Action, ImagesQuery, ListQuery, Ops};
 use crate::view::row_label;
 
 const INSTRUCTIONS: &str = "\
@@ -39,6 +39,9 @@ Shortcuts:
   application. What runs on a server and which domains point to it: auto_get \
   on the infra.
 - Which record the current git repo is: auto_here with the project path.
+- Container images and vulnerabilities: auto_images (per application or service: base \
+  and fixable vulnerabilities, system vs app), auto_vulnerability (one CVE or package \
+  across everything), auto_get on an image for every vulnerability and the base chain.
 - How a site is proxied or deployed: auto says which systems are involved; \
   auto_deploy_repos (fetch=true) lists the user's checkouts of the Caddy and \
   Nomad config repos. If you can run commands, read the remote version \
@@ -169,6 +172,22 @@ impl AutoMcp {
                 };
                 ops.status(&states).await
             }
+            "auto_images" => {
+                let query = ImagesQuery {
+                    application: args.opt_str("application"),
+                    service: args.opt_str("service"),
+                    fixable: args.flag("fixable"),
+                    kev: args.flag("kev"),
+                };
+                ops.images(&query).await
+            }
+            "auto_vulnerability" => {
+                ops.vulnerability(
+                    args.opt_str("id").as_deref(),
+                    args.opt_str("package").as_deref(),
+                )
+                .await
+            }
             "auto_schema" => Ok(serde_json::to_value(
                 ops.schema(args.entity("entity")?).await?,
             )?),
@@ -236,6 +255,7 @@ impl AutoMcp {
                     "infra" => Action::SyncInfra { id },
                     "kuma" => Action::SyncKuma { id },
                     "domains" => Action::SyncDomains,
+                    "images" => Action::PollImages { id },
                     "outline" => Action::SyncOutline {
                         kind: args.entity("entity")?,
                         id: id.ok_or_else(|| eyre!("outline sync needs `id`"))?,
@@ -405,6 +425,38 @@ fn tools() -> Vec<Tool> {
             read(),
         ),
         tool(
+            "auto_images",
+            "Container images of applications and services, one row per application or \
+             service and the image tag it runs: the current build, its base image and \
+             whether that base is current or behind, runtimes found in it (e.g. php \
+             8.2.35), counts of fixable vulnerabilities split into system packages \
+             (fixable_system: base image and OS) and app dependencies (fixable_app: \
+             lockfiles), kev = known exploited, critical, plus rebuild_command. Use for \
+             \"is this app vulnerable?\". For every vulnerability of one image, use \
+             auto_get on the image.",
+            json!({
+                "application": { "type": "string", "description": "Only this application (exact name)" },
+                "service": { "type": "string", "description": "Only this service (exact name)" },
+                "fixable": { "type": "boolean", "description": "Only images with a vulnerability that has a fix" },
+                "kev": { "type": "boolean", "description": "Only images with a known exploited vulnerability" },
+            }),
+            &[],
+            read(),
+        ),
+        tool(
+            "auto_vulnerability",
+            "Which applications and services have a vulnerability, by id (CVE-..., \
+             GHSA-...) or by package name (php, openssl): per application or service \
+             affected (with installed and fixed version, and category system or app), not \
+             affected, or not scanned. Use for \"are all PHP containers fixed for CVE-X?\".",
+            json!({
+                "id": { "type": "string", "description": "Vulnerability id" },
+                "package": { "type": "string", "description": "Part of a package name" },
+            }),
+            &[],
+            read(),
+        ),
+        tool(
             "auto_schema",
             "Fields for create and update, list filters, and link relations (with their \
              fields) of an entity kind. Call this before writing.",
@@ -479,9 +531,10 @@ fn tools() -> Vec<Tool> {
         tool(
             "auto_sync",
             "Trigger a server-side sync: infra status, Uptime Kuma monitors, domain data, \
-             or the Outline page of an application or service (needs entity and id).",
+             image tags and scans (optionally one image by name), or the Outline page of \
+             an application or service (needs entity and id).",
             json!({
-                "target": { "type": "string", "enum": ["infra", "kuma", "domains", "outline"] },
+                "target": { "type": "string", "enum": ["infra", "kuma", "domains", "images", "outline"] },
                 "entity": { "type": "string", "enum": ["applications", "services"] },
                 "id": id,
             }),

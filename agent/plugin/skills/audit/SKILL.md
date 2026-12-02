@@ -75,6 +75,7 @@ Look only where it matters; do not read the whole repo.
 | Infra | `infra` | the deploy target (cluster, server, VM) is not linked, or a linked one is no longer used |
 | Services | `services` | a dependency (database, cache, search, storage) is not linked |
 | Healthchecks | `healthchecks` (`is_enabled`, `kuma_id`, `kuma_dirty`, `path`, `domain_fqdn`) | a public URL has no healthcheck; a health endpoint exists in the code but the check uses `/`; `kuma_id` is null or `kuma_dirty` is true (not synced to Kuma); `auto_status` shows down or unknown |
+| Images | `images` (and `auto_images` with the application name) | the repo builds an image (Dockerfile, CI workflow) but no image is linked, or the linked tag differs from the one in the deploy config; the image has no `rebuild_command` or base `unknown` (not built with the shared publish workflow); `auto_images` shows fixable vulnerabilities (report the system and app counts, known exploited first, and `base_status: behind`) |
 | Stack | `stacks` | the main language or framework is not linked |
 | People | `people` (`contribution_type`) | nobody is linked at all |
 | Notes | `notes` | almost never (see below) |

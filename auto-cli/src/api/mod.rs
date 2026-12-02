@@ -20,6 +20,7 @@ use models::*;
 pub enum EntityKind {
     Applications,
     Services,
+    Images,
     Infra,
     Domains,
     People,
@@ -31,9 +32,10 @@ pub enum EntityKind {
 
 impl EntityKind {
     /// Every entity kind, for the CLI and MCP.
-    pub const ALL: [EntityKind; 9] = [
+    pub const ALL: [EntityKind; 10] = [
         EntityKind::Applications,
         EntityKind::Services,
+        EntityKind::Images,
         EntityKind::Infra,
         EntityKind::Domains,
         EntityKind::People,
@@ -60,6 +62,7 @@ impl EntityKind {
         match self {
             EntityKind::Applications => "applications",
             EntityKind::Services => "services",
+            EntityKind::Images => "images",
             EntityKind::Infra => "infra",
             EntityKind::Domains => "domains",
             EntityKind::People => "people",
@@ -74,6 +77,7 @@ impl EntityKind {
         match self {
             EntityKind::Applications => "Applications",
             EntityKind::Services => "Services",
+            EntityKind::Images => "Images",
             EntityKind::Infra => "Infra",
             EntityKind::Domains => "Domains",
             EntityKind::People => "People",
@@ -89,6 +93,7 @@ impl EntityKind {
         match self {
             EntityKind::Applications => "application",
             EntityKind::Services => "service",
+            EntityKind::Images => "image",
             EntityKind::Infra => "infra",
             EntityKind::Domains => "domain",
             EntityKind::People => "person",
@@ -109,6 +114,7 @@ impl EntityKind {
             .or(match name.as_str() {
                 "app" | "apps" | "application" => Some(EntityKind::Applications),
                 "service" | "svc" => Some(EntityKind::Services),
+                "image" | "img" => Some(EntityKind::Images),
                 "server" | "servers" | "vm" | "vms" => Some(EntityKind::Infra),
                 "domain" | "dns" => Some(EntityKind::Domains),
                 "person" => Some(EntityKind::People),

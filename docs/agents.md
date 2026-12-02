@@ -88,6 +88,8 @@ auto create people name=Alice email=alice@example.org --dry-run
 auto update apps wiki status=deprecated
 auto link applications wiki people alice contribution_type=maintainer
 auto delete stacks old-stack
+auto images --fixable                  # images with a fixable vulnerability (system and app)
+auto vuln CVE-2026-115560              # which apps and services have it
 auto api GET /infra/loads              # any endpoint without its own command
 ```
 
@@ -142,6 +144,8 @@ Put this in the organization's Claude Code
       "mcp__plugin_auto_auto__auto_get",
       "mcp__plugin_auto_auto__auto_search",
       "mcp__plugin_auto_auto__auto_status",
+      "mcp__plugin_auto_auto__auto_images",
+      "mcp__plugin_auto_auto__auto_vulnerability",
       "mcp__plugin_auto_auto__auto_schema",
       "mcp__plugin_auto_auto__auto_overview",
       "mcp__plugin_auto_auto__auto_here",
@@ -287,10 +291,11 @@ Other clients (Codex, Cursor, opencode, ...) take the same command and
 arguments in their own MCP config format. To point a client at another server
 or account, set `AUTO_URL` and `AUTO_TOKEN` in the server's `env`.
 
-The MCP server has 16 tools: `auto_list`, `auto_get`, `auto_search`,
-`auto_status`, `auto_schema`, `auto_overview`, `auto_here`,
-`auto_deploy_repos`, `auto_create`, `auto_update`, `auto_delete`, `auto_link`,
-`auto_unlink`, `auto_dns`, `auto_run_healthcheck` and `auto_sync`.
+The MCP server has 18 tools: `auto_list`, `auto_get`, `auto_search`,
+`auto_status`, `auto_images`, `auto_vulnerability`, `auto_schema`,
+`auto_overview`, `auto_here`, `auto_deploy_repos`, `auto_create`,
+`auto_update`, `auto_delete`, `auto_link`, `auto_unlink`, `auto_dns`,
+`auto_run_healthcheck` and `auto_sync`.
 Reads are marked read-only and deletes as destructive, so clients can ask
 before a write. Every write tool takes `dry_run`.
 

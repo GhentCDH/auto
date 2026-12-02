@@ -223,6 +223,83 @@ pub fn status(rows: &Value, format: Format) -> io::Result<()> {
     )
 }
 
+/// Rows of `GET /api/images/overview`, with a count on stderr.
+pub fn images(rows: &Value, format: Format) -> io::Result<()> {
+    let rows = rows.as_array().map(Vec::as_slice).unwrap_or_default();
+    let number = |row: &Value, key: &str| row[key].as_i64().unwrap_or(0);
+    let fixable = rows.iter().filter(|row| number(row, "fixable") > 0).count();
+    note(&format!(
+        "{} images, {fixable} with a fixable vulnerability",
+        rows.len()
+    ));
+    if format == Format::Json {
+        return json(rows);
+    }
+    let text = |row: &Value, key: &str| row[key].as_str().unwrap_or("").to_string();
+    let cells: Vec<Vec<String>> = rows
+        .iter()
+        .map(|row| {
+            vec![
+                text(row, "entity_name"),
+                format!("{}:{}", text(row, "image_name"), text(row, "tag")),
+                text(row, "base"),
+                text(row, "base_status"),
+                number(row, "fixable_system").to_string(),
+                number(row, "fixable_app").to_string(),
+                number(row, "kev").to_string(),
+            ]
+        })
+        .collect();
+    table(
+        &[
+            "For",
+            "Image",
+            "Base",
+            "Base status",
+            "System",
+            "App",
+            "Exploited",
+        ],
+        &cells,
+        format,
+    )
+}
+
+/// Rows of `GET /api/images/vulnerabilities`, with a count per status on stderr.
+pub fn vulnerability(rows: &Value, format: Format) -> io::Result<()> {
+    let rows = rows.as_array().map(Vec::as_slice).unwrap_or_default();
+    let count = |status: &str| rows.iter().filter(|row| row["status"] == status).count();
+    note(&format!(
+        "{} affected, {} not affected, {} not scanned",
+        count("affected"),
+        count("not affected"),
+        count("not scanned")
+    ));
+    if format == Format::Json {
+        return json(rows);
+    }
+    let text = |value: &Value| value.as_str().unwrap_or("").to_string();
+    let cells: Vec<Vec<String>> = rows
+        .iter()
+        .map(|row| {
+            let first = &row["vulnerabilities"][0];
+            vec![
+                text(&row["entity_name"]),
+                format!("{}:{}", text(&row["image_name"]), text(&row["tag"])),
+                text(&row["status"]),
+                text(&first["installed"]),
+                text(&first["fixed"]),
+                text(&first["category"]),
+            ]
+        })
+        .collect();
+    table(
+        &["For", "Image", "Status", "Installed", "Fixed in", "In"],
+        &cells,
+        format,
+    )
+}
+
 pub fn here(here: &crate::here::Here, format: Format) -> io::Result<()> {
     if format == Format::Json {
         return json(here);
