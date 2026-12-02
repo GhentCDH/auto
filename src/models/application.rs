@@ -12,7 +12,6 @@ pub struct Application {
     pub environment: String,
     pub url: Option<String>,
     pub status: String,
-    pub image_refs: Option<String>,
     pub outline_url: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -34,8 +33,6 @@ pub struct CreateApplication {
     pub url: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub status: Option<String>,
-    #[serde(default, deserialize_with = "super::trim_opt_str")]
-    pub image_refs: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub outline_url: Option<String>,
 }
@@ -65,8 +62,6 @@ pub struct UpdateApplication {
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub status: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
-    pub image_refs: Option<String>,
-    #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub outline_url: Option<String>,
 }
 
@@ -83,4 +78,5 @@ pub struct ApplicationWithRelations {
     pub notes: Vec<super::Note>,
     pub stacks: Vec<super::StackRelation>,
     pub healthchecks: Vec<super::HealthcheckRelation>,
+    pub images: Vec<super::ImageRelation>,
 }

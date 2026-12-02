@@ -31,6 +31,29 @@ pub struct Config {
     pub outline_url: Option<Url>,
     #[serde(default)]
     pub outline_api_key: Option<String>,
+    /// Registry logins for image tracking (`REGISTRY_AUTH`): `host=user:token` pairs
+    /// separated by `;`, e.g. `ghcr.io=bot:ghp_x;docker.io=bot:dckr_x`. Public images need
+    /// none.
+    #[serde(default)]
+    pub registry_auth: Option<String>,
+    /// Platform whose image is inspected and scanned (`IMAGES_PLATFORM`).
+    #[serde(default = "default_images_platform")]
+    pub images_platform: String,
+    /// Follow and scan images (`IMAGES_ENABLED`, default true).
+    #[serde(default = "default_true")]
+    pub images_enabled: bool,
+    /// Hours between two polls of every followed image tag (`IMAGES_POLL_HOURS`).
+    #[serde(default = "default_images_poll_hours")]
+    pub images_poll_hours: u64,
+    /// The `syft` binary (`SYFT_PATH`).
+    #[serde(default = "default_syft_path")]
+    pub syft_path: String,
+    /// The `grype` binary (`GRYPE_PATH`).
+    #[serde(default = "default_grype_path")]
+    pub grype_path: String,
+    /// Where SBOMs and Grype's database are kept (`IMAGES_DIR`).
+    #[serde(default = "default_images_dir")]
+    pub images_dir: String,
     /// How many days before an infra's domain-resolved IPs are considered stale
     /// and re-resolved on read. Optional `INFRA_IP_REFRESH_DAYS` (default 10).
     #[serde(default = "default_infra_ip_refresh_days")]
@@ -80,6 +103,26 @@ fn default_infra_ip_refresh_days() -> u64 {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_images_platform() -> String {
+    "linux/amd64".to_string()
+}
+
+fn default_images_poll_hours() -> u64 {
+    24
+}
+
+fn default_syft_path() -> String {
+    "syft".to_string()
+}
+
+fn default_grype_path() -> String {
+    "grype".to_string()
+}
+
+fn default_images_dir() -> String {
+    "data/images".to_string()
 }
 
 fn default_session_hours() -> i64 {

@@ -7,7 +7,7 @@ use serde::Deserialize;
 use tracing::instrument;
 
 use crate::models::{
-    Application, ApplicationWithRelations, CreateApplication, LinkDomain, LinkInfra,
+    Application, ApplicationWithRelations, CreateApplication, LinkDomain, LinkImage, LinkInfra,
     LinkNetworkShare, LinkPerson, LinkService, PaginationParams, UpdateApplication,
 };
 use crate::service::application;
@@ -53,6 +53,10 @@ pub fn routes() -> Router<AppState> {
         .route(
             "/{id}/stacks/{stack_id}",
             post(link_stack).delete(unlink_stack),
+        )
+        .route(
+            "/{id}/images/{image_id}",
+            post(link_image).delete(unlink_image),
         )
 }
 
@@ -302,6 +306,63 @@ async fn unlink_service(
     let app_id = complete_id_of_type(&state, &app_id, "application").await?;
     let service_id = complete_id_of_type(&state, &service_id, "service").await?;
     application::unlink_service(&state.pool, &app_id, &service_id).await?;
+    Ok(axum::http::StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/applications/{id}/images/{image_id}",
+    tag = "applications",
+    params(
+        ("id" = String, Path, description = "Application ID (prefix or full)"),
+        ("image_id" = String, Path, description = "Image ID (prefix or full)")
+    ),
+    request_body = LinkImage,
+    responses(
+        (status = 204, description = "Image linked successfully"),
+        (status = 404, description = "Application or image not found"),
+        (status = 500, description = "Internal server error")
+    )
+)]
+async fn link_image(
+    State(state): State<AppState>,
+    Path((app_id, image_id)): Path<(String, String)>,
+    Json(input): Json<LinkImage>,
+) -> Result<impl axum::response::IntoResponse> {
+    let app_id = complete_id_of_type(&state, &app_id, "application").await?;
+    let image_id = complete_id_of_type(&state, &image_id, "image").await?;
+    crate::service::image::link_application(
+        &state.pool,
+        &app_id,
+        &image_id,
+        input.tag.as_deref(),
+        input.notes.as_deref(),
+    )
+    .await?;
+    Ok(axum::http::StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/applications/{id}/images/{image_id}",
+    tag = "applications",
+    params(
+        ("id" = String, Path, description = "Application ID (prefix or full)"),
+        ("image_id" = String, Path, description = "Image ID (prefix or full)")
+    ),
+    responses(
+        (status = 204, description = "Image unlinked successfully"),
+        (status = 404, description = "Application or image not found"),
+        (status = 500, description = "Internal server error")
+    )
+)]
+async fn unlink_image(
+    State(state): State<AppState>,
+    Path((app_id, image_id)): Path<(String, String)>,
+) -> Result<impl axum::response::IntoResponse> {
+    let app_id = complete_id_of_type(&state, &app_id, "application").await?;
+    let image_id = complete_id_of_type(&state, &image_id, "image").await?;
+    crate::service::image::unlink_application(&state.pool, &app_id, &image_id).await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
 

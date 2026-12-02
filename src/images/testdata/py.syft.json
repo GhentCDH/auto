@@ -1,0 +1,166 @@
+{
+  "schema": {
+    "version": "16.1.13",
+    "url": "https://raw.githubusercontent.com/anchore/syft/main/schema/json/schema-16.1.13.json"
+  },
+  "distro": {
+    "prettyName": "Debian GNU/Linux 13 (trixie)"
+  },
+  "source": {
+    "type": "image",
+    "name": "registry.example.org/team/app",
+    "version": "v1.0.0",
+    "metadata": {
+      "layers": [
+        {
+          "digest": "sha256:dd57f90311a2567b55ff22eeacff1602fd04ad7566e315957731359eab173b90"
+        },
+        {
+          "digest": "sha256:ba2541ec790ab743d0e3ee06e9eb5b3e8343b1fdc09cb65853c7c90803bbff00"
+        },
+        {
+          "digest": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "digest": "sha256:be42025181029a31b54804a781dadf85528fb4d251f42ad239a3b1219740c2b7"
+        },
+        {
+          "digest": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+        },
+        {
+          "digest": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+        },
+        {
+          "digest": "sha256:0137cac922333837cdc208e6718dd41b50741e21a43a3356384ef70c840adbf9"
+        },
+        {
+          "digest": "sha256:d326bca1b5e451b065c83587327450f5592738d8cc223ce3916972b6ee3456f4"
+        },
+        {
+          "digest": "sha256:ac80ed1d9faa1610fd1ba436e639688d77321564edf12d4a0ba4daec73f246f8"
+        },
+        {
+          "digest": "sha256:365e2bff5970d3b53ab8dd624778fd0ceb86b761784c54fe7602a027a918ad9c"
+        },
+        {
+          "digest": "sha256:50298d63fcd9b9b9521b7c6964470205db9ab7d77cb8132278dfd42abce8cd9d"
+        },
+        {
+          "digest": "sha256:50f20022c4241dda827d017d89d5f6fe589c02474ed7c719baec4881c3a1fe1a"
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "id": "7b50ff083cf9562f",
+      "name": "Simple Launcher",
+      "version": "1.1.0.14",
+      "type": "binary",
+      "foundBy": "pe-binary-package-cataloger",
+      "purl": "",
+      "locations": [
+        {
+          "path": "/usr/local/lib/python3.13/site-packages/pip/_vendor/distlib/t32.exe",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        }
+      ]
+    },
+    {
+      "id": "3d43575450a8f3e7",
+      "name": "adduser",
+      "version": "3.152",
+      "type": "deb",
+      "foundBy": "dpkg-db-cataloger",
+      "purl": "pkg:deb/debian/adduser@3.152?arch=all&distro=debian-13.7",
+      "locations": [
+        {
+          "path": "/var/lib/dpkg/status",
+          "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+        },
+        {
+          "path": "/usr/share/doc/adduser/copyright",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/var/lib/dpkg/info/adduser.conffiles",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/var/lib/dpkg/info/adduser.md5sums",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/var/lib/dpkg/info/adduser.list",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/var/lib/dpkg/info/adduser.postrm",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/var/lib/dpkg/info/adduser.preinst",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        }
+      ]
+    },
+    {
+      "id": "5026799b5e6d1ff8",
+      "name": "libpq5",
+      "version": "17.11-0+deb13u1",
+      "type": "deb",
+      "foundBy": "dpkg-db-cataloger",
+      "purl": "pkg:deb/debian/libpq5@17.11-0%2Bdeb13u1?arch=amd64&distro=debian-13.7&upstream=postgresql-17",
+      "locations": [
+        {
+          "path": "/var/lib/dpkg/status",
+          "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+        },
+        {
+          "path": "/usr/share/doc/libpq5/copyright",
+          "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+        },
+        {
+          "path": "/var/lib/dpkg/info/libpq5:amd64.md5sums",
+          "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+        }
+      ]
+    },
+    {
+      "id": "42f7ecf252696c15",
+      "name": "python",
+      "version": "3.13.18",
+      "type": "binary",
+      "foundBy": "binary-classifier-cataloger",
+      "purl": "pkg:generic/python@3.13.18",
+      "locations": [
+        {
+          "path": "/usr/local/bin/python3.13",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        },
+        {
+          "path": "/usr/local/lib/libpython3.13.so.1.0",
+          "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+        }
+      ]
+    },
+    {
+      "id": "2abfd8a2a0a481ed",
+      "name": "starlette",
+      "version": "0.41.3",
+      "type": "python",
+      "foundBy": "python-installed-package-cataloger",
+      "purl": "pkg:pypi/starlette@0.41.3",
+      "locations": [
+        {
+          "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/METADATA",
+          "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+        },
+        {
+          "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/RECORD",
+          "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+        }
+      ]
+    }
+  ]
+}

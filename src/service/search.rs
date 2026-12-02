@@ -25,6 +25,7 @@ pub async fn resolve_id(pool: &SqlitePool, id: &str) -> Result<ResolvedEntity> {
         UNION ALL SELECT id, name, 'network_share' FROM network_share WHERE id LIKE ?1
         UNION ALL SELECT id, name, 'stack' FROM stack WHERE id LIKE ?1
         UNION ALL SELECT id, name, 'healthcheck' FROM healthcheck WHERE id LIKE ?1
+        UNION ALL SELECT id, name, 'image' FROM image WHERE id LIKE ?1
         LIMIT 1
         "#,
     )
@@ -45,6 +46,7 @@ pub struct SearchResults {
     pub network_shares: Vec<SearchResult>,
     pub stacks: Vec<SearchResult>,
     pub healthchecks: Vec<SearchResult>,
+    pub images: Vec<SearchResult>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow, ToSchema)]
@@ -60,7 +62,17 @@ pub async fn global_search(pool: &SqlitePool, query: &str) -> Result<SearchResul
     let prefix = format!("{}%", query);
 
     // Run search queries concurrently!
-    let (applications, services, infra, domains, people, network_shares, stacks, healthchecks) = try_join!(
+    let (
+        applications,
+        services,
+        infra,
+        domains,
+        people,
+        network_shares,
+        stacks,
+        healthchecks,
+        images,
+    ) = try_join!(
         search_applications(pool, &pattern, &prefix),
         search_services(pool, &pattern, &prefix),
         search_infra(pool, &pattern, &prefix),
@@ -69,6 +81,7 @@ pub async fn global_search(pool: &SqlitePool, query: &str) -> Result<SearchResul
         search_network_shares(pool, &pattern, &prefix),
         search_stacks(pool, &pattern, &prefix),
         search_healthchecks(pool, &pattern, &prefix),
+        search_images(pool, &pattern, &prefix),
     )?;
 
     Ok(SearchResults {
@@ -80,6 +93,7 @@ pub async fn global_search(pool: &SqlitePool, query: &str) -> Result<SearchResul
         network_shares,
         stacks,
         healthchecks,
+        images,
     })
 }
 
@@ -252,6 +266,26 @@ async fn search_healthchecks(
            OR a.name LIKE ?1
            OR s.name LIKE ?1
         ORDER BY CASE WHEN h.name LIKE ?2 THEN 0 ELSE 1 END, h.name COLLATE NOCASE ASC
+        LIMIT 20
+        "#,
+    )
+    .bind(pattern)
+    .bind(prefix)
+    .fetch_all(pool)
+    .await?)
+}
+
+async fn search_images(
+    pool: &SqlitePool,
+    pattern: &str,
+    prefix: &str,
+) -> Result<Vec<SearchResult>> {
+    Ok(sqlx::query_as::<_, SearchResult>(
+        r#"
+        SELECT id, name, description, 'image' as entity_type
+        FROM image
+        WHERE name LIKE ?1 OR description LIKE ?1 OR source_repo LIKE ?1
+        ORDER BY CASE WHEN name LIKE ?2 THEN 0 ELSE 1 END, name COLLATE NOCASE ASC
         LIMIT 20
         "#,
     )

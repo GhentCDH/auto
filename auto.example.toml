@@ -20,6 +20,15 @@
 # outline_api_key = "ol_api_..."
 # infra_ip_refresh_days = 10
 
+# Image tracking
+# registry_auth = "ghcr.io=bot:ghp_xxx;docker.io=bot:dckr_pat_xxx"  # REGISTRY_AUTH, private images only
+# images_platform = "linux/amd64"                                    # IMAGES_PLATFORM
+# images_enabled = true      # IMAGES_ENABLED
+# images_poll_hours = 24     # IMAGES_POLL_HOURS
+# syft_path = "syft"           # SYFT_PATH
+# grype_path = "grype"         # GRYPE_PATH
+# images_dir = "data/images"   # IMAGES_DIR: SBOMs and Grype's database (about 3.5 GB)
+
 # Render brand icons on stack pills by matching stack names to the bundled
 # Simple Icons set. Set false to disable; the frontend then skips loading the icon data entirely.
 # stack_icons_enabled = true

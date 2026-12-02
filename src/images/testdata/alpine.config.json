@@ -1,0 +1,17 @@
+{
+  "created": "2026-11-05T18:00:28.583714131Z",
+  "architecture": "amd64",
+  "os": "linux",
+  "config": {
+    "Labels": null,
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ]
+  },
+  "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+      "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064"
+    ]
+  }
+}

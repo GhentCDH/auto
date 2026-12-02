@@ -1,0 +1,186 @@
+{
+  "schema": {
+    "version": "16.1.13",
+    "url": "https://raw.githubusercontent.com/anchore/syft/main/schema/json/schema-16.1.13.json"
+  },
+  "distro": {
+    "prettyName": "Debian GNU/Linux 13 (trixie)"
+  },
+  "source": {
+    "type": "image",
+    "name": "localhost/lab_php",
+    "version": "sha256:d516dec3cdc6ce8f4f34d7b6961e717c5ce8fbe68ccfb8f742461eebd3e13144",
+    "metadata": {
+      "layers": [
+        {
+          "digest": "sha256:a70f6272827f64e1427d048ced77491aab5d64ab95725e56920802ff391197d7"
+        },
+        {
+          "digest": "sha256:8293c7ed2baaa6839b2cfe2a63954b23104d3fffb7815f19fad33630b3379ba8"
+        },
+        {
+          "digest": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "digest": "sha256:da300f122be663647ec8c3ba1d77e1f3f674254a4e0b6b2f00bea6fd8a78bcea"
+        },
+        {
+          "digest": "sha256:1892f97d3c94332976f4d1efe1385105d016d7f32658794cd69291c83cdea9b0"
+        },
+        {
+          "digest": "sha256:1b37fc6d19e90d9c5dc5549d970a949fcc575719251bb05acc75cfb7b3e4eb60"
+        },
+        {
+          "digest": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        },
+        {
+          "digest": "sha256:0bafec01aacb7698bb7bf2e9b93f57172c4ecef9ae85876c83ca93add79e13f6"
+        },
+        {
+          "digest": "sha256:1eda7d58d388325a15dd6c1b1200af6656805e03833d4634c0300d25a7343b80"
+        },
+        {
+          "digest": "sha256:a10d276f053968935405971064be89b07f49105fe13c87e1e2ad3c5a4adf21ab"
+        },
+        {
+          "digest": "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+        },
+        {
+          "digest": "sha256:da5a62719cea883c8e1147313ab97dc441e9004ee80b0738dd450ef05aa05fd6"
+        },
+        {
+          "digest": "sha256:bd9973adc026f30e593a19f97205621fb9a78ee6071c27abe9533ff2018f4350"
+        },
+        {
+          "digest": "sha256:f41369fb9ea44448b766bca363f6a61a83ff8e375f50a35e50208484408add22"
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "id": "7a21ed9bbad10f4c",
+      "name": "binutils",
+      "version": "2.44-3",
+      "type": "deb",
+      "foundBy": "dpkg-db-cataloger",
+      "purl": "pkg:deb/debian/binutils@2.44-3?arch=amd64&distro=debian-13.7",
+      "locations": [
+        {
+          "path": "/var/lib/dpkg/status",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        },
+        {
+          "path": "/usr/share/doc/binutils/copyright",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/binutils.conffiles",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/binutils.md5sums",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/binutils.list",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/binutils.preinst",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        }
+      ]
+    },
+    {
+      "id": "7785244b72a7d235",
+      "name": "curl",
+      "version": "8.14.1-2+deb13u7",
+      "type": "deb",
+      "foundBy": "dpkg-db-cataloger",
+      "purl": "pkg:deb/debian/curl@8.14.1-2%2Bdeb13u7?arch=amd64&distro=debian-13.7",
+      "locations": [
+        {
+          "path": "/var/lib/dpkg/status",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        },
+        {
+          "path": "/usr/share/doc/curl/copyright",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/curl.md5sums",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/curl.list",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        }
+      ]
+    },
+    {
+      "id": "58e0161987100787",
+      "name": "libbrotli1",
+      "version": "1.1.0-2+b7",
+      "type": "deb",
+      "foundBy": "dpkg-db-cataloger",
+      "purl": "pkg:deb/debian/libbrotli1@1.1.0-2%2Bb7?arch=amd64&distro=debian-13.7&upstream=brotli%401.1.0-2",
+      "locations": [
+        {
+          "path": "/var/lib/dpkg/status",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        },
+        {
+          "path": "/usr/share/doc/libbrotli1/copyright",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        },
+        {
+          "path": "/var/lib/dpkg/info/libbrotli1:amd64.md5sums",
+          "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+        }
+      ]
+    },
+    {
+      "id": "ca00babd65abf453",
+      "name": "opcache",
+      "version": "8.2.35",
+      "type": "binary",
+      "foundBy": "php-interpreter-cataloger",
+      "purl": "pkg:generic/opcache@8.2.35",
+      "locations": [
+        {
+          "path": "/usr/local/lib/php/extensions/no-debug-non-zts-20220829/opcache.so",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        }
+      ]
+    },
+    {
+      "id": "f049bb58e1a5d18a",
+      "name": "php-cli",
+      "version": "8.2.35",
+      "type": "binary",
+      "foundBy": "php-interpreter-cataloger",
+      "purl": "pkg:generic/php-cli@8.2.35",
+      "locations": [
+        {
+          "path": "/usr/local/bin/php",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        }
+      ]
+    },
+    {
+      "id": "bb6ccf6585a81302",
+      "name": "php-fpm",
+      "version": "8.2.35",
+      "type": "binary",
+      "foundBy": "php-interpreter-cataloger",
+      "purl": "pkg:generic/php-fpm@8.2.35",
+      "locations": [
+        {
+          "path": "/usr/local/sbin/php-fpm",
+          "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+        }
+      ]
+    }
+  ]
+}

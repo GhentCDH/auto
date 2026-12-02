@@ -1,0 +1,24 @@
+{
+  "created": "2026-11-19T20:09:13.685338261Z",
+  "architecture": "amd64",
+  "os": "linux",
+  "config": {
+    "Labels": null,
+    "Env": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "BUILDKIT_SETUP_CGROUPV2_ROOT=1"
+    ]
+  },
+  "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+      "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
+      "sha256:01d2be3b75e292d02c75db32d67bf50ae8c3c2aa806d6b587a53b02b75b77d92",
+      "sha256:70b119c454033ccb8614326e902e5260e56f200f321779f39b62acd691d3c5af",
+      "sha256:cda9c0aedbc721e8e7fd4e5d9458b4daf0d3fe78b64654f3de023ee4d0b094fb",
+      "sha256:3e246dff9348a4ac606ef52105713dc5fe8ade3eac212d71d46aeac180a4921b",
+      "sha256:7f96bd69cc234a58c69980e531c632010d2ea05ef1800782cefb89b3df9f92ee",
+      "sha256:5e3984abeb7f38e1196c13028405b486c8e9647e452c030e543c8989bb8b3055"
+    ]
+  }
+}

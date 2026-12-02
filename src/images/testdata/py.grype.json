@@ -1,0 +1,314 @@
+{
+  "descriptor": {
+    "name": "grype",
+    "version": "0.122.1",
+    "db": {
+      "status": {
+        "built": "2026-12-01T06:28:10Z"
+      }
+    }
+  },
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2026-116331",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-116331",
+        "severity": "High",
+        "risk": 0.5998400000000002,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.00736,
+            "percentile": 0.50546
+          }
+        ],
+        "fix": {
+          "versions": [
+            "17.12-0+deb13u1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-indirect-match",
+          "fix": {
+            "suggestedVersion": "17.12-0+deb13u1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "5026799b5e6d1ff8",
+        "name": "libpq5",
+        "version": "17.11-0+deb13u1",
+        "type": "deb",
+        "purl": "pkg:deb/debian/libpq5@17.11-0%2Bdeb13u1?arch=amd64&distro=debian-13.7&upstream=postgresql-17",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          },
+          {
+            "path": "/usr/share/doc/libpq5/copyright",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          },
+          {
+            "path": "/var/lib/dpkg/info/libpq5:amd64.md5sums",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-6460",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-6460",
+        "severity": "High",
+        "risk": 0.517525,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.00635,
+            "percentile": 0.45007
+          }
+        ],
+        "fix": {
+          "versions": [
+            "17.12-0+deb13u1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-indirect-match",
+          "fix": {
+            "suggestedVersion": "17.12-0+deb13u1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "5026799b5e6d1ff8",
+        "name": "libpq5",
+        "version": "17.11-0+deb13u1",
+        "type": "deb",
+        "purl": "pkg:deb/debian/libpq5@17.11-0%2Bdeb13u1?arch=amd64&distro=debian-13.7&upstream=postgresql-17",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          },
+          {
+            "path": "/usr/share/doc/libpq5/copyright",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          },
+          {
+            "path": "/var/lib/dpkg/info/libpq5:amd64.md5sums",
+            "layerID": "sha256:fb54d54baf410846bbc641e64ae5059386e9a9f76a2c069116c29026fca418e6"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-107784",
+        "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-107784",
+        "severity": "Medium",
+        "risk": 0.6768699999999999,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.01198,
+            "percentile": 0.6809
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.16.0"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "3.16.0"
+          }
+        },
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "3.16.0"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "42f7ecf252696c15",
+        "name": "python",
+        "version": "3.13.18",
+        "type": "binary",
+        "purl": "pkg:generic/python@3.13.18",
+        "locations": [
+          {
+            "path": "/usr/local/bin/python3.13",
+            "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+          },
+          {
+            "path": "/usr/local/lib/libpython3.13.so.1.0",
+            "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2025-15367",
+        "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367",
+        "severity": "Medium",
+        "risk": 0.349345,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.00641,
+            "percentile": 0.45326
+          }
+        ],
+        "fix": {
+          "versions": [
+            "3.15.0a6"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "3.15.0a6"
+          }
+        },
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "3.15.0a6"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "42f7ecf252696c15",
+        "name": "python",
+        "version": "3.13.18",
+        "type": "binary",
+        "purl": "pkg:generic/python@3.13.18",
+        "locations": [
+          {
+            "path": "/usr/local/bin/python3.13",
+            "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+          },
+          {
+            "path": "/usr/local/lib/libpython3.13.so.1.0",
+            "layerID": "sha256:963bbe74d7fd1230e35556a68a082c3c38f483207d18f981eb8a966fa9868b2f"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "GHSA-86qp-5c8j-p5mr",
+        "dataSource": "https://github.com/advisories/GHSA-86qp-5c8j-p5mr",
+        "severity": "Medium",
+        "risk": 60.375,
+        "knownExploited": [
+          {
+            "cve": "CVE-2026-48710",
+            "dateAdded": "2026-09-02"
+          }
+        ],
+        "epss": [
+          {
+            "epss": 0.07056,
+            "percentile": 0.94971
+          }
+        ],
+        "fix": {
+          "versions": [
+            "1.0.1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "fix": {
+            "suggestedVersion": "1.0.1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "2abfd8a2a0a481ed",
+        "name": "starlette",
+        "version": "0.41.3",
+        "type": "python",
+        "purl": "pkg:pypi/starlette@0.41.3",
+        "locations": [
+          {
+            "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/METADATA",
+            "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+          },
+          {
+            "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/RECORD",
+            "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "GHSA-7f5h-v6xp-fcq8",
+        "dataSource": "https://github.com/advisories/GHSA-7f5h-v6xp-fcq8",
+        "severity": "High",
+        "risk": 0.77325,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.01031,
+            "percentile": 0.63014
+          }
+        ],
+        "fix": {
+          "versions": [
+            "0.49.1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "fix": {
+            "suggestedVersion": "0.49.1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "2abfd8a2a0a481ed",
+        "name": "starlette",
+        "version": "0.41.3",
+        "type": "python",
+        "purl": "pkg:pypi/starlette@0.41.3",
+        "locations": [
+          {
+            "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/METADATA",
+            "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+          },
+          {
+            "path": "/srv/.venv/lib/python3.13/site-packages/starlette-0.41.3.dist-info/RECORD",
+            "layerID": "sha256:806642ac93b9e5ff2a6013e26b548380723c4d6c58d34335292781719f6df414"
+          }
+        ]
+      }
+    }
+  ]
+}

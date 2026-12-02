@@ -11,7 +11,6 @@ pub struct Service {
     pub repository_url: Option<String>,
     pub environment: String,
     pub status: String,
-    pub image_refs: Option<String>,
     pub outline_url: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -31,8 +30,6 @@ pub struct CreateService {
     pub environment: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub status: Option<String>,
-    #[serde(default, deserialize_with = "super::trim_opt_str")]
-    pub image_refs: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub outline_url: Option<String>,
 }
@@ -59,8 +56,6 @@ pub struct UpdateService {
     pub environment: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub status: Option<String>,
-    #[serde(default, deserialize_with = "super::trim_opt_str")]
-    pub image_refs: Option<String>,
     #[serde(default, deserialize_with = "super::trim_opt_str")]
     pub outline_url: Option<String>,
 }
@@ -90,6 +85,7 @@ pub struct ServiceWithRelations {
     pub applications: Vec<ApplicationServiceRelation>,
     pub infra: Vec<super::InfraRelation>,
     pub healthchecks: Vec<super::HealthcheckRelation>,
+    pub images: Vec<super::ImageRelation>,
 }
 
 /// Application relation for service detail view

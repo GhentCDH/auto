@@ -1,0 +1,79 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "name": "pkg:docker/moby/buildkit@latest?platform=linux%2Famd64",
+      "digest": {
+        "sha256": "7583a0667093d941826bcd1d2878d6a360dfd08a82c93e6d6a6f6cce78801e12"
+      }
+    }
+  ],
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md",
+      "resolvedDependencies": [
+        {
+          "uri": "pkg:docker/docker/buildkit-syft-scanner@1.12.0?platform=linux%2Famd64",
+          "digest": {
+            "sha256": "ae4f3b554449e7e25548e7d8ccc029d17357348e30c6e3df01b92bc93654d6a9"
+          }
+        },
+        {
+          "uri": "pkg:docker/docker/dockerfile-upstream@master",
+          "digest": {
+            "sha256": "9de548a7a224d201587d70b626942b0a2fe5fb7c2c9c022eb6348d47c13d92b3"
+          }
+        },
+        {
+          "uri": "pkg:docker/alpine@3.24?platform=linux%2Famd64",
+          "digest": {
+            "sha256": "f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+          }
+        },
+        {
+          "uri": "pkg:docker/golang@1.27-alpine3.24?platform=linux%2Famd64",
+          "digest": {
+            "sha256": "70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280"
+          }
+        },
+        {
+          "uri": "pkg:docker/tonistiigi/binfmt@buildkit-v10.2.3-66?digest=sha256:6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488&platform=linux%2Famd64",
+          "digest": {
+            "sha256": "6014c1e52b8e51a67fbf76f691ffbe20ac0204c31c2f086df3e8ef3ce134b488"
+          }
+        },
+        {
+          "uri": "pkg:docker/tonistiigi/xx@1.10.0?platform=linux%2Famd64",
+          "digest": {
+            "sha256": "40fe21f44bb8cddf1eb1226db190d0a984118f62ee02a91b77d99448d28264a6"
+          }
+        },
+        {
+          "uri": "https://github.com/containers/dnsname.git#v1.3.1",
+          "digest": {
+            "sha1": "512aea91bf1095fbcad0abceec38798df5c40c14"
+          }
+        },
+        {
+          "uri": "https://github.com/moby/buildkit.git#refs/tags/v0.35.1",
+          "digest": {
+            "sha1": "a8968b7a0ed010b1db5a65e09f1b1990c205cbe3"
+          }
+        },
+        {
+          "uri": "https://github.com/opencontainers/runc.git#v1.5.2",
+          "digest": {
+            "sha1": "b622a5992f0ba88fda05f2fd037d151b4fc5cc88"
+          }
+        },
+        {
+          "uri": "https://github.com/containernetworking/plugins/releases/download/v1.9.1/cni-plugins-linux-amd64-v1.9.1.tgz",
+          "digest": {
+            "sha256": "b98f74a0f8522f0a83867178729c1aa70f2158f90c45a2ca8fa791db1c76b303"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -14,6 +14,7 @@ pub mod auth;
 pub mod dashboard;
 pub mod domains;
 pub mod healthchecks;
+pub mod images;
 pub mod infra;
 pub mod notes;
 pub mod outline;
@@ -41,6 +42,7 @@ pub fn api_routes(state: AppState) -> Router<AppState> {
     let data = Router::new()
         .nest("/applications", applications::routes())
         .nest("/services", services::routes())
+        .nest("/images", images::routes())
         .nest("/infra", infra::routes())
         .nest("/domains", domains::routes())
         .nest("/people", people::routes())

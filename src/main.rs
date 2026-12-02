@@ -25,6 +25,9 @@ async fn main() -> auto::Result<()> {
     info!("Resolving domain IPs in the background");
     auto::spawn_domain_ip_sync(state.clone());
 
+    info!("Starting the image poller");
+    auto::images::poller::spawn(state.clone());
+
     info!("Starting server");
 
     let listen_addr = format!("{}:{}", state.config.host, state.config.port);

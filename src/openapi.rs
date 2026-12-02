@@ -60,6 +60,8 @@ use utoipa::{Modify, OpenApi};
         crate::api::applications::unlink_share,
         crate::api::applications::link_stack,
         crate::api::applications::unlink_stack,
+        crate::api::applications::link_image,
+        crate::api::applications::unlink_image,
         crate::api::applications::sync_outline,
 
         // Services
@@ -71,7 +73,21 @@ use utoipa::{Modify, OpenApi};
         crate::api::services::delete_one,
         crate::api::services::link_infra,
         crate::api::services::unlink_infra,
+        crate::api::services::link_image,
+        crate::api::services::unlink_image,
         crate::api::services::sync_outline,
+
+        // Images
+        crate::api::images::list,
+        crate::api::images::get_one,
+        crate::api::images::create,
+        crate::api::images::update,
+        crate::api::images::delete_one,
+        crate::api::images::poll_all,
+        crate::api::images::poll_status,
+        crate::api::images::poll_one,
+        crate::api::images::overview,
+        crate::api::images::vulnerabilities,
 
         // Infrastructure
         crate::api::infra::list,
@@ -204,6 +220,24 @@ use utoipa::{Modify, OpenApi};
             crate::models::ServiceWithRelations,
             crate::models::ApplicationServiceRelation,
 
+            // Images
+            crate::models::Image,
+            crate::models::CreateImage,
+            crate::models::UpdateImage,
+            crate::models::ImageWithRelations,
+            crate::models::ImageRelation,
+            crate::models::LinkImage,
+            crate::models::ImageUser,
+            crate::models::ImageVulnerability,
+            crate::models::BuildDetail,
+            crate::models::BuildRef,
+            crate::models::BaseStep,
+            crate::models::ImageDependent,
+            crate::models::PollStatus,
+            crate::models::TagDetail,
+            crate::models::ImageUsage,
+            crate::models::VulnerabilityHit,
+
             // Infrastructure
             crate::models::Infra,
             crate::models::CreateInfra,
@@ -301,6 +335,7 @@ use utoipa::{Modify, OpenApi};
         (name = "config", description = "Configurable defaults and options"),
         (name = "applications", description = "Application management"),
         (name = "services", description = "Service management"),
+        (name = "images", description = "Container images and their vulnerabilities"),
         (name = "infra", description = "Infrastructure management"),
         (name = "domains", description = "Domain management"),
         (name = "people", description = "People management"),

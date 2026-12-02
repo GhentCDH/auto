@@ -1,0 +1,266 @@
+{
+  "descriptor": {
+    "name": "grype",
+    "version": "0.122.1",
+    "db": {
+      "status": {
+        "built": "2026-12-01T06:28:10Z"
+      }
+    }
+  },
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2026-111497",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-111497",
+        "severity": "Critical",
+        "risk": 98.70000000000002,
+        "knownExploited": [
+          {
+            "cve": "CVE-2026-111497",
+            "dateAdded": "2026-10-27"
+          }
+        ],
+        "epss": [
+          {
+            "epss": 0.99987,
+            "percentile": 0.99991
+          }
+        ],
+        "fix": {
+          "versions": [
+            "1.1.0-2+deb13u1"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-indirect-match",
+          "fix": {
+            "suggestedVersion": "1.1.0-2+deb13u1"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "58e0161987100787",
+        "name": "libbrotli1",
+        "version": "1.1.0-2+b7",
+        "type": "deb",
+        "purl": "pkg:deb/debian/libbrotli1@1.1.0-2%2Bb7?arch=amd64&distro=debian-13.7&upstream=brotli%401.1.0-2",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status",
+            "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+          },
+          {
+            "path": "/usr/share/doc/libbrotli1/copyright",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/libbrotli1:amd64.md5sums",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-115560",
+        "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-115560",
+        "severity": "Critical",
+        "risk": 78.79144,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.86584,
+            "percentile": 0.99824
+          }
+        ],
+        "fix": {
+          "versions": [
+            "8.2.36",
+            "8.3.37",
+            "8.4.28",
+            "8.5.13"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "8.2.36"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "f049bb58e1a5d18a",
+        "name": "php-cli",
+        "version": "8.2.35",
+        "type": "binary",
+        "purl": "pkg:generic/php-cli@8.2.35",
+        "locations": [
+          {
+            "path": "/usr/local/bin/php",
+            "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-115560",
+        "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-115560",
+        "severity": "Critical",
+        "risk": 78.79144,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.86584,
+            "percentile": 0.99824
+          }
+        ],
+        "fix": {
+          "versions": [
+            "8.2.36",
+            "8.3.37",
+            "8.4.28",
+            "8.5.13"
+          ],
+          "state": "fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "cpe-match",
+          "fix": {
+            "suggestedVersion": "8.2.36"
+          }
+        }
+      ],
+      "artifact": {
+        "id": "bb6ccf6585a81302",
+        "name": "php-fpm",
+        "version": "8.2.35",
+        "type": "binary",
+        "purl": "pkg:generic/php-fpm@8.2.35",
+        "locations": [
+          {
+            "path": "/usr/local/sbin/php-fpm",
+            "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-19931",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-19931",
+        "severity": "Critical",
+        "risk": 1.06032,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.01128,
+            "percentile": 0.66109
+          }
+        ],
+        "fix": {
+          "versions": [],
+          "state": "wont-fix"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "fix": null
+        }
+      ],
+      "artifact": {
+        "id": "7785244b72a7d235",
+        "name": "curl",
+        "version": "8.14.1-2+deb13u7",
+        "type": "deb",
+        "purl": "pkg:deb/debian/curl@8.14.1-2%2Bdeb13u7?arch=amd64&distro=debian-13.7",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status",
+            "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+          },
+          {
+            "path": "/usr/share/doc/curl/copyright",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/curl.md5sums",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/curl.list",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          }
+        ]
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2018-20712",
+        "dataSource": "https://security-tracker.debian.org/tracker/CVE-2018-20712",
+        "severity": "Negligible",
+        "risk": 0.13305,
+        "knownExploited": null,
+        "epss": [
+          {
+            "epss": 0.02661,
+            "percentile": 0.86464
+          }
+        ],
+        "fix": {
+          "versions": [],
+          "state": "not-fixed"
+        }
+      },
+      "matchDetails": [
+        {
+          "type": "exact-direct-match",
+          "fix": null
+        }
+      ],
+      "artifact": {
+        "id": "7a21ed9bbad10f4c",
+        "name": "binutils",
+        "version": "2.44-3",
+        "type": "deb",
+        "purl": "pkg:deb/debian/binutils@2.44-3?arch=amd64&distro=debian-13.7",
+        "locations": [
+          {
+            "path": "/var/lib/dpkg/status",
+            "layerID": "sha256:e1ce2e42c22c7ed76b230608403adea4361e49d15a9aa9d976114d54606e1cee"
+          },
+          {
+            "path": "/usr/share/doc/binutils/copyright",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/binutils.conffiles",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/binutils.md5sums",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/binutils.list",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          },
+          {
+            "path": "/var/lib/dpkg/info/binutils.preinst",
+            "layerID": "sha256:6ae4d3f66dfa351e030f0037d13a6cb88bcd4b71c9ad724f6e236d9fc2ac9496"
+          }
+        ]
+      }
+    }
+  ]
+}

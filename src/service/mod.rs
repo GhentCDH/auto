@@ -4,6 +4,7 @@ pub mod dashboard;
 pub mod dns;
 pub mod domain;
 pub mod healthcheck;
+pub mod image;
 pub mod infra;
 pub mod infra_sync;
 pub mod network_share;

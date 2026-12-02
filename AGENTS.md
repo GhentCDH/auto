@@ -69,6 +69,29 @@ AppState {
 
 Custom Socket.IO client for Uptime Kuma (replaces kuma-client crate due to float deserialization issues). Polls heartbeat data, broadcasts via channel, maintains ~1 hour of heartbeats per monitor in memory. Healthchecks have a `kuma_dirty` flag tracking sync state.
 
+### Image tracking (`src/images/`)
+
+Applications and services link to images (`application_image`, `service_image`, with the tag
+they run). `images::poller` runs one cycle at a time (cleanup, poll, scan):
+
+- `images::cleanup` removes tags nobody runs, builds no tag points to, old scans and SBOMs.
+- The poll resolves every linked tag and every base tag to a digest (`images::registry`, on
+  `oci-client`). For a new digest it reads the build and its chain of new base builds first
+  (base from BuildKit's SLSA provenance, `images::oci::pick_base`: the candidate whose layers
+  are the longest prefix), then stores them, so a failed read leaves nothing half done. The
+  chain stops at Docker official images (`images::is_official`) and at `MAX_BASE_DEPTH`.
+  Base tags found in a poll are polled in the same cycle.
+- `images::scan` makes an SBOM per build with Syft once (`images_dir/sboms/<digest>`) and
+  scans it with Grype every cycle. Only vulnerabilities with a fix are stored, as `system`
+  (distro packages, runtimes, anything in the base's layers) or `app` (lockfiles).
+
+The base status (`current`, `behind`, `pending`, `unknown`) is the SQL view
+`image_build_base`. Real tool and registry output for tests is in `src/images/testdata/`.
+The design is in `docs/image-tracking.typ`.
+
+Config: `REGISTRY_AUTH` (`host=user:token;...`), `IMAGES_ENABLED`, `IMAGES_POLL_HOURS`,
+`IMAGES_PLATFORM`, `SYFT_PATH`, `GRYPE_PATH`, `IMAGES_DIR`.
+
 ### Frontend Patterns
 
 - **API client** (`api/index.ts`): Namespaced objects (`applicationsApi`, `servicesApi`, etc.) with typed methods. Central `request<T>()` wrapper around fetch.

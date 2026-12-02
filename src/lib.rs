@@ -11,6 +11,7 @@ mod api;
 pub mod auth;
 mod config;
 mod error;
+pub mod images;
 pub mod kuma;
 pub mod models;
 mod openapi;
@@ -52,6 +53,10 @@ pub struct AppState {
     pub uptime_tx: UptimeTx,
     /// Notifies the Kuma poller to reconnect after a sync.
     pub kuma_refresh_tx: watch::Sender<()>,
+    /// Wakes the image poller (`POST /api/images/poll`).
+    pub images_poll_tx: watch::Sender<()>,
+    /// Running and finished image poll cycles, for `GET /api/images/poll/status`.
+    pub images_poll_state: Arc<images::poller::PollState>,
     /// System-configured DNS resolver for live domain record lookups.
     pub resolver: Arc<TokioResolver>,
     /// Short-TTL cache of live DNS lookups, keyed by FQDN.
@@ -101,12 +106,17 @@ impl AppState {
             info!("Seeded bootstrap admin account '{username}'");
         }
 
+        if let Err(e) = images::backfill::run(&pool).await {
+            tracing::warn!("image refs backfill failed: {e}");
+        }
+
         let (uptime_tx, _) = broadcast::channel::<UptimeEvent>(64);
         let uptime_state: UptimeState = Arc::new(RwLock::new(UptimeStateInner {
             uptimes: HashMap::new(),
             notification_handlers: HashMap::new(),
         }));
         let (kuma_refresh_tx, _) = watch::channel(());
+        let (images_poll_tx, _) = watch::channel(());
 
         info!("Building DNS resolver from system config");
 
@@ -142,6 +152,8 @@ impl AppState {
             uptime_state,
             uptime_tx,
             kuma_refresh_tx,
+            images_poll_tx,
+            images_poll_state: Arc::default(),
             resolver,
             dns_cache,
             oidc_client,

@@ -1,0 +1,24 @@
+{
+  "created": "2026-11-10T18:20:56.574365446Z",
+  "architecture": "amd64",
+  "os": "linux",
+  "config": {
+    "Labels": null,
+    "Env": [
+      "PATH=/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "GOLANG_VERSION=1.27.4",
+      "GOTOOLCHAIN=local",
+      "GOPATH=/go"
+    ]
+  },
+  "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+      "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
+      "sha256:fb002f83695900db92e0ceab0a3091a4cfbab1de1c0d7e8403c4b2b1fe18645c",
+      "sha256:b3cb6773a6bd7a188e2f2732bda8e35e54e247416fd0cc003a8ece6f2b6acb58",
+      "sha256:1ef797d5ce859d7e502c70cf52deae7f40aeacb8a4d838a6adde1af6c812e0ca",
+      "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    ]
+  }
+}
