@@ -61,3 +61,4 @@ argon2 = "0.5.3"
 sha2 = "0.10"
 rand = "0.8.5"
 openidconnect = { version = "4.0.1", features = ["reqwest"] }
+oci-client = { version = "0.18.0", default-features = false, features = ["native-tls"] }

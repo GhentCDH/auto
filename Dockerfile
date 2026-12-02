@@ -49,9 +49,12 @@ RUN mv target/release/auto-server app
 
 FROM alpine:3.23 AS runtime
 
-RUN apk add --no-cache tini
+RUN apk add --no-cache tini ca-certificates
 
 WORKDIR /app
 COPY --from=builder /app/app /usr/local/bin/
+# Image scanning: static Go binaries, copied from the official images.
+COPY --from=docker.io/anchore/syft:v1.57.2 /syft /usr/local/bin/syft
+COPY --from=docker.io/anchore/grype:v0.122.1 /grype /usr/local/bin/grype
 
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/app"]
