@@ -14,6 +14,7 @@ import type {
   CreateApplication,
   CreateDomain,
   CreateHealthcheck,
+  CreateImage,
   CreateInfra,
   CreateNetworkShare,
   CreateNote,
@@ -29,6 +30,11 @@ import type {
   HealthcheckExecuteResult,
   HealthcheckFilterParams,
   HealthcheckWithRelations,
+  Image,
+  ImageOverviewParams,
+  ImageUsage,
+  ImageWithRelations,
+  PollStatus,
   Infra,
   InfraFilterParams,
   InfraLoad,
@@ -37,6 +43,7 @@ import type {
   KumaEndpoint,
   KumaMonitor,
   LinkDomain,
+  LinkImage,
   LinkInfra,
   LinkNetworkShare,
   LinkPerson,
@@ -59,12 +66,14 @@ import type {
   UpdateApplication,
   UpdateDomain,
   UpdateHealthcheck,
+  UpdateImage,
   UpdateInfra,
   UpdateNetworkShare,
   UpdateNote,
   UpdatePerson,
   UpdateService,
   UpdateStack,
+  VulnerabilityHit,
 } from '@/types';
 
 const BASE_URL = '/api';
@@ -98,11 +107,9 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     throw new Error(error.message || 'Request failed');
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json();
+  // 204 has no body, and a 202 may or may not have one
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 function buildQueryString(params: any): string {
@@ -160,6 +167,17 @@ export const applicationsApi = {
 
   unlinkService: (appId: string, serviceId: string) =>
     request<void>(`/applications/${appId}/services/${serviceId}`, {
+      method: 'DELETE',
+    }),
+
+  linkImage: (appId: string, imageId: string, data: LinkImage = {}) =>
+    request<void>(`/applications/${appId}/images/${imageId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  unlinkImage: (appId: string, imageId: string) =>
+    request<void>(`/applications/${appId}/images/${imageId}`, {
       method: 'DELETE',
     }),
 
@@ -244,8 +262,57 @@ export const servicesApi = {
       method: 'DELETE',
     }),
 
+  linkImage: (serviceId: string, imageId: string, data: LinkImage = {}) =>
+    request<void>(`/services/${serviceId}/images/${imageId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  unlinkImage: (serviceId: string, imageId: string) =>
+    request<void>(`/services/${serviceId}/images/${imageId}`, {
+      method: 'DELETE',
+    }),
+
   syncOutline: (id: string) =>
     request<void>(`/services/${id}/sync-outline`, { method: 'POST' }),
+};
+
+// Images API
+export const imagesApi = {
+  list: (params: PaginationParams = {}) =>
+    request<PaginatedResponse<Image>>(`/images${buildQueryString(params)}`),
+
+  get: (id: string) => request<ImageWithRelations>(`/images/${id}`),
+
+  create: (data: CreateImage) =>
+    request<Image>('/images', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  update: (id: string, data: UpdateImage) =>
+    request<Image>(`/images/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  delete: (id: string) => request<void>(`/images/${id}`, { method: 'DELETE' }),
+
+  overview: (params: ImageOverviewParams = {}) =>
+    request<ImageUsage[]>(`/images/overview${buildQueryString(params)}`),
+
+  vulnerabilities: (params: { id?: string; package?: string }) =>
+    request<VulnerabilityHit[]>(
+      `/images/vulnerabilities${buildQueryString(params)}`
+    ),
+
+  /** Starts a poll; returns the status from before it. */
+  pollAll: () => request<PollStatus>('/images/poll', { method: 'POST' }),
+
+  poll: (id: string) =>
+    request<PollStatus>(`/images/${id}/poll`, { method: 'POST' }),
+
+  pollStatus: () => request<PollStatus>('/images/poll/status'),
 };
 
 // Infra API

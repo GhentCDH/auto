@@ -43,12 +43,6 @@ export interface DomainFilterParams extends PaginationParams {
   ip?: string;
 }
 
-// Image reference types
-export interface ImageRef {
-  url: string;
-  alias?: string;
-}
-
 // Application types
 export interface Application {
   id: string;
@@ -58,7 +52,6 @@ export interface Application {
   environment: string;
   url: string | null;
   status: string;
-  image_refs: string | null;
   outline_url: string | null;
   created_at: string;
   updated_at: string;
@@ -72,7 +65,6 @@ export interface CreateApplication {
   environment?: string;
   url?: string;
   status?: string;
-  image_refs?: string;
   outline_url?: string;
 }
 
@@ -83,7 +75,6 @@ export interface UpdateApplication {
   environment?: string;
   url?: string;
   status?: string;
-  image_refs?: string;
   outline_url?: string;
 }
 
@@ -96,6 +87,7 @@ export interface ApplicationWithRelations extends Application {
   notes: Note[];
   stacks: StackRelation[];
   healthchecks: HealthcheckRelation[];
+  images: ImageRelation[];
 }
 
 // Service types
@@ -106,7 +98,6 @@ export interface Service {
   repository_url: string | null;
   environment: string;
   status: string;
-  image_refs: string | null;
   outline_url: string | null;
   created_at: string;
   updated_at: string;
@@ -119,7 +110,6 @@ export interface CreateService {
   repository_url?: string;
   environment?: string;
   status?: string;
-  image_refs?: string;
   outline_url?: string;
 }
 
@@ -129,7 +119,6 @@ export interface UpdateService {
   repository_url?: string;
   environment?: string;
   status?: string;
-  image_refs?: string;
   outline_url?: string;
 }
 
@@ -145,6 +134,7 @@ export interface ServiceWithRelations extends Service {
   applications: ApplicationServiceRelation[];
   infra: InfraRelation[];
   healthchecks: HealthcheckRelation[];
+  images: ImageRelation[];
 }
 
 export interface ApplicationServiceRelation {
@@ -591,6 +581,7 @@ export interface SearchResults {
   network_shares: SearchResult[];
   stacks: SearchResult[];
   healthchecks: SearchResult[];
+  images: SearchResult[];
 }
 
 export interface SearchResult {
@@ -957,4 +948,183 @@ export interface ResetRequestSummary {
 export interface SetupLink {
   token: string;
   url: string;
+}
+
+// Images
+
+export interface Image {
+  id: string;
+  name: string;
+  description: string | null;
+  source_repo: string | null;
+  workflow: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+}
+
+export interface CreateImage {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateImage {
+  description?: string;
+}
+
+export interface ImageRelation {
+  id: string;
+  name: string;
+  tag: string;
+  relation_notes: string | null;
+}
+
+export interface LinkImage {
+  tag?: string;
+  notes?: string;
+}
+
+export interface ImageUser {
+  id: string;
+  name: string;
+  environment: string;
+  status: string;
+  tag: string;
+  relation_notes: string | null;
+}
+
+/** `system`: a distro package or runtime. `app`: a language package from a lockfile. */
+export type VulnCategory = 'system' | 'app';
+
+export interface ImageVulnerability {
+  vuln_id: string;
+  packages: string;
+  pkg_type: string;
+  installed: string;
+  fixed: string;
+  severity: string;
+  risk: number;
+  kev: boolean;
+  epss: number | null;
+  url: string | null;
+  category: VulnCategory;
+}
+
+export interface BuildRef {
+  digest: string;
+  platform_digest: string | null;
+  created: string | null;
+}
+
+/** One base in a build's chain: the build that was used and the one the tag has now. */
+export interface BaseStep {
+  image_id: string;
+  image_name: string;
+  tag_id: string;
+  tag: string;
+  used: BuildRef | null;
+  current: BuildRef | null;
+  status: string;
+  behind_since: string | null;
+}
+
+export interface BuildDetail {
+  id: string;
+  digest: string;
+  platform_digest: string | null;
+  created: string | null;
+  revision: string | null;
+  has_provenance: boolean;
+  first_seen: string;
+  base: string | null;
+  base_status: string;
+  behind_since: string | null;
+  /** The base, its base and so on, nearest first. */
+  lineage: BaseStep[];
+  runtimes: string[];
+  scanned_at: string | null;
+  scan_error: string | null;
+  not_fixable: number;
+  vulnerabilities: ImageVulnerability[];
+}
+
+export interface TagDetail {
+  id: string;
+  tag: string;
+  checked_at: string | null;
+  error: string | null;
+  build: BuildDetail | null;
+}
+
+/** Whether the image poller is busy; `finished` counts cycles since the server started. */
+export interface PollStatus {
+  running: boolean;
+  finished: number;
+}
+
+/** A followed tag whose current build is built on a tag of this image. */
+export interface ImageDependent {
+  image_id: string;
+  image_name: string;
+  tag_id: string;
+  tag: string;
+  base_tag_id: string;
+  base_tag: string;
+  status: string;
+  behind_since: string | null;
+}
+
+export interface ImageWithRelations extends Image {
+  tags: TagDetail[];
+  applications: ImageUser[];
+  services: ImageUser[];
+  dependents: ImageDependent[];
+  rebuild_command: string | null;
+}
+
+export interface ImageUsage {
+  entity_type: 'application' | 'service';
+  entity_id: string;
+  entity_name: string;
+  environment: string;
+  image_id: string;
+  image_name: string;
+  tag: string;
+  poll_error: string | null;
+  digest: string | null;
+  built: string | null;
+  base: string | null;
+  base_status: string;
+  behind_since: string | null;
+  runtimes: string[];
+  scanned_at: string | null;
+  scan_error: string | null;
+  fixable: number;
+  fixable_system: number;
+  fixable_app: number;
+  kev: number;
+  critical: number;
+  max_risk: number;
+  not_fixable: number;
+  rebuild_command: string | null;
+}
+
+export interface ImageOverviewParams {
+  application_id?: string;
+  service_id?: string;
+  fixable?: boolean;
+  kev?: boolean;
+}
+
+export interface VulnerabilityHit {
+  entity_type: 'application' | 'service';
+  entity_id: string;
+  entity_name: string;
+  environment: string;
+  image_id: string;
+  image_name: string;
+  tag: string;
+  status: 'affected' | 'not affected' | 'not scanned';
+  vulnerabilities: ImageVulnerability[];
+  rebuild_command: string | null;
 }

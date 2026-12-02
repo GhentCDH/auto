@@ -84,6 +84,7 @@ const navItems = [
   { name: 'Storage', path: '/shares' },
   { name: 'Stack', path: '/stack' },
   { name: 'Healthchecks', path: '/healthchecks' },
+  { name: 'Images', path: '/images' },
   { name: 'Graph', path: '/graph' },
 ];
 

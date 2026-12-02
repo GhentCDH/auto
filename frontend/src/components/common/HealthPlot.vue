@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useUptime } from '@/composables/useUptime';
+import { formatDateTime } from '@/utils/dates';
 
 const props = withDefaults(
   defineProps<{
@@ -83,14 +84,7 @@ function formatHumanTime(input: string): string {
     return 'Invalid date';
   }
 
-  return date.toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  return formatDateTime(date, true);
 }
 </script>
 

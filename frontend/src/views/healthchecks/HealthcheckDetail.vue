@@ -11,6 +11,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
 import HealthcheckForm from '@/components/forms/HealthcheckForm.vue';
 import { Bell } from 'lucide-vue-next';
+import { formatDateTime } from '@/utils/dates';
 
 const syncLoading = ref(false);
 
@@ -382,7 +383,7 @@ async function goToKuma() {
           <div class="col-span-2">
             <div class="text-base-content/70">Executed At</div>
             <div>
-              {{ new Date(executeResult.executed_at).toLocaleString() }}
+              {{ formatDateTime(executeResult.executed_at, true) }}
             </div>
           </div>
         </div>

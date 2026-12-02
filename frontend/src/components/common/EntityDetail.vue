@@ -34,8 +34,9 @@ const showEditModal = ref(false);
 const showDeleteDialog = ref(false);
 const id = route.params.id as string;
 
-async function loadData() {
-  loading.value = true;
+/** `silent`: keep the page on screen while it reloads (a background refresh). */
+async function loadData(silent = false) {
+  loading.value = !silent;
   error.value = '';
   try {
     entity.value = await props.fetchFn(id);
@@ -82,7 +83,7 @@ function onFormSubmit(formData: unknown) {
   return handleUpdate(formData);
 }
 
-onMounted(loadData);
+onMounted(() => loadData());
 
 // Keyboard shortcuts
 function handleGlobalKeydown(e: KeyboardEvent) {

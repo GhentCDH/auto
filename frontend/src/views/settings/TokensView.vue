@@ -6,6 +6,7 @@ import { authApi } from '@/api';
 import type { ApiToken, CreatedApiToken } from '@/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
+import { formatDateTime } from '@/utils/dates';
 
 const tokens = ref<ApiToken[]>([]);
 const loading = ref(true);
@@ -22,8 +23,7 @@ const revoking = ref<ApiToken | null>(null);
 
 function formatDate(value: string | null): string {
   if (!value) return 'never';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  return formatDateTime(value);
 }
 
 async function load() {

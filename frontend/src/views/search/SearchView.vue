@@ -22,6 +22,7 @@ const routes: Record<string, string> = {
   network_share: 'shares',
   stack: 'stack',
   healthcheck: 'healthchecks',
+  image: 'images',
 };
 
 const totalResults = computed(() => {
@@ -34,7 +35,8 @@ const totalResults = computed(() => {
     results.value.people.length +
     results.value.network_shares.length +
     results.value.stacks.length +
-    results.value.healthchecks.length
+    results.value.healthchecks.length +
+    results.value.images.length
   );
 });
 
@@ -258,6 +260,28 @@ onMounted(search);
           <ul class="space-y-2">
             <li
               v-for="r in results.healthchecks"
+              :key="r.id"
+              class="cursor-pointer hover:bg-base-300 p-2 rounded"
+              @click="navigateTo(r)"
+            >
+              <div class="font-medium">{{ r.name }}</div>
+              <div
+                v-if="r.description"
+                class="text-sm text-base-content/70 font-mono"
+              >
+                {{ r.description }}
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div v-if="results.images.length" class="card bg-base-200">
+        <div class="card-body">
+          <h2 class="card-title">Images ({{ results.images.length }})</h2>
+          <ul class="space-y-2">
+            <li
+              v-for="r in results.images"
               :key="r.id"
               class="cursor-pointer hover:bg-base-300 p-2 rounded"
               @click="navigateTo(r)"

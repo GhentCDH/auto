@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, type ComputedRef } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import {
@@ -64,11 +64,11 @@ import { Icon } from '@iconify/vue';
 import { useConfig } from '@/composables/useConfig';
 import { useStackIcons } from '@/composables/useStackIcons';
 import { infraTypes } from '@/values';
-import type { ImageRef } from '@/types';
 import { Pin, ExternalLink, Plus, Edit, Link2Off, Bell } from 'lucide-vue-next';
 import HealthcheckForm from '@/components/forms/HealthcheckForm.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
-import ImageRefBadge from '@/components/common/ImageRefBadge.vue';
+import ImageLinksCard from '@/components/images/ImageLinksCard.vue';
+import { formatDateTime } from '@/utils/dates';
 
 const route = useRoute();
 const router = useRouter();
@@ -131,15 +131,6 @@ const unlinkMessage = computed(() => {
 });
 
 const id = route.params.id as string;
-
-const imageRefs: ComputedRef<ImageRef[]> = computed(() => {
-  if (!app.value?.image_refs) return [];
-  try {
-    return JSON.parse(app.value.image_refs);
-  } catch {
-    return [];
-  }
-});
 
 const { config } = useConfig();
 const { iconsReady, loadStackIcons, iconFor, colorFor } = useStackIcons();
@@ -798,22 +789,18 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                 </div>
                 <div>
                   <div class="text-sm text-base-content/70">Created</div>
-                  <div>{{ new Date(app.created_at).toLocaleString() }}</div>
-                </div>
-                <div v-if="imageRefs.length > 0" class="md:col-span-2">
-                  <div class="text-sm text-base-content/70 mb-1">Images</div>
-                  <div class="flex flex-wrap gap-2">
-                    <ImageRefBadge
-                      v-for="ref in imageRefs"
-                      :key="ref.url"
-                      :image-ref="ref.url"
-                      :alias="ref.alias"
-                    />
-                  </div>
+                  <div>{{ formatDateTime(app.created_at) }}</div>
                 </div>
               </div>
             </div>
           </div>
+
+          <ImageLinksCard
+            owner="applications"
+            :owner-id="id"
+            :images="app.images"
+            @changed="loadData"
+          />
 
           <!-- Services Card -->
           <div class="card bg-base-200">
@@ -1680,9 +1667,9 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
           {{ viewingNote.url }}
         </a>
         <div class="text-xs text-base-content/50 pt-2 border-t border-base-300">
-          Created: {{ new Date(viewingNote.created_at).toLocaleString() }}
+          Created: {{ formatDateTime(viewingNote.created_at) }}
           <span v-if="viewingNote.updated_at !== viewingNote.created_at">
-            | Updated: {{ new Date(viewingNote.updated_at).toLocaleString() }}
+            | Updated: {{ formatDateTime(viewingNote.updated_at) }}
           </span>
         </div>
         <div class="flex justify-end gap-2">

@@ -7,6 +7,7 @@ import { useUptime } from '@/composables/useUptime';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
 import { Bell } from 'lucide-vue-next';
+import { formatDate as formatDay } from '@/utils/dates';
 
 const stats = ref<DashboardStats | null>(null);
 const healthchecks = ref<Healthcheck[]>([]);
@@ -120,7 +121,7 @@ function formatRelativeTime(dateStr: string): string {
 
 function formatDate(date: string | null): string {
   if (!date) return 'N/A';
-  return new Date(date).toLocaleDateString();
+  return formatDay(date);
 }
 
 function statusDotClass(status: HealthStatus): string {

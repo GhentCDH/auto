@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
-import type { Service, CreateService, ImageRef, UpdateService } from '@/types';
+import type { Service, CreateService, UpdateService } from '@/types';
 import { environments, statuses } from '@/values';
 import { requireConfig } from '@/composables/useConfig';
-import { Plus, Trash2 } from 'lucide-vue-next';
 
 const props = defineProps<{
   service?: Service;
@@ -26,8 +25,6 @@ const form = ref<CreateService>({
   outline_url: '',
 });
 
-const imageRefList = ref<ImageRef[]>([]);
-
 watch(
   () => props.service,
   (svc) => {
@@ -40,7 +37,6 @@ watch(
         status: svc.status,
         outline_url: svc.outline_url || '',
       };
-      imageRefList.value = svc.image_refs ? JSON.parse(svc.image_refs) : [];
     }
   },
   { immediate: true }
@@ -58,31 +54,13 @@ watch(
         status: svc.status,
         outline_url: svc.outline_url || '',
       };
-      imageRefList.value = svc.image_refs ? JSON.parse(svc.image_refs) : [];
     }
   },
   { immediate: true }
 );
 
-function addImageRef() {
-  imageRefList.value.push({ url: '', alias: '' });
-}
-
-function removeImageRef(index: number) {
-  imageRefList.value.splice(index, 1);
-}
-
 function handleSubmit() {
-  const refs = imageRefList.value.filter((r) => r.url.trim());
-  emit('submit', {
-    ...form.value,
-    image_refs: JSON.stringify(
-      refs.map((r) => ({
-        url: r.url,
-        ...(r.alias ? { alias: r.alias } : {}),
-      }))
-    ),
-  });
+  emit('submit', form.value);
 }
 
 const nameInput = ref<HTMLInputElement>();
@@ -155,41 +133,6 @@ onMounted(() => {
           {{ label }}
         </option>
       </select>
-    </fieldset>
-
-    <fieldset class="fieldset">
-      <legend class="fieldset-legend">Image References</legend>
-      <div class="space-y-2">
-        <div
-          v-for="(imgRef, index) in imageRefList"
-          :key="index"
-          class="flex gap-2 items-center"
-        >
-          <input
-            v-model="imgRef.url"
-            type="text"
-            class="input input-sm flex-1"
-            placeholder="docker.io/owner/image"
-          />
-          <input
-            v-model="imgRef.alias"
-            type="text"
-            class="input input-sm w-32"
-            placeholder="alias (opt.)"
-          />
-          <button
-            type="button"
-            class="btn btn-ghost btn-sm text-error"
-            @click="removeImageRef(index)"
-          >
-            <Trash2 class="w-4 h-4" />
-          </button>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" @click="addImageRef">
-          <Plus class="w-4 h-4" /> Add image
-        </button>
-      </div>
-      <div class="label">optional - Docker Hub, GHCR, etc.</div>
     </fieldset>
 
     <div class="flex justify-end gap-2">

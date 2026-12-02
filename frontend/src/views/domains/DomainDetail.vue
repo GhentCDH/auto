@@ -10,6 +10,7 @@ import type {
 import EntityDetail from '@/components/common/EntityDetail.vue';
 import StatusBadge from '@/components/common/StatusBadge.vue';
 import DomainForm from '@/components/forms/DomainForm.vue';
+import { formatDateTime } from '@/utils/dates';
 
 const router = useRouter();
 const route = useRoute();
@@ -212,7 +213,7 @@ onMounted(loadDns);
           </tbody>
         </table>
         <div v-if="dnsResolvedAt" class="mt-2 text-xs text-base-content/50">
-          As of {{ new Date(dnsResolvedAt).toLocaleString() }}
+          As of {{ formatDateTime(dnsResolvedAt) }}
         </div>
       </div>
     </template>

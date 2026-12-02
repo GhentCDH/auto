@@ -20,6 +20,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import InfraForm from '@/components/forms/InfraForm.vue';
 import { infraTypes } from '@/values';
 import { Bell } from 'lucide-vue-next';
+import { formatDateTime } from '@/utils/dates';
 
 const route = useRoute();
 const router = useRouter();
@@ -263,11 +264,11 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                 </div>
                 <div>
                   <div class="text-sm text-base-content/70">Created</div>
-                  <div>{{ new Date(infra.created_at).toLocaleString() }}</div>
+                  <div>{{ formatDateTime(infra.created_at) }}</div>
                 </div>
                 <div>
                   <div class="text-sm text-base-content/70">Updated</div>
-                  <div>{{ new Date(infra.updated_at).toLocaleString() }}</div>
+                  <div>{{ formatDateTime(infra.updated_at) }}</div>
                 </div>
               </div>
             </div>
@@ -304,7 +305,7 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                         >
                       </td>
                       <td class="text-xs text-base-content/60">
-                        {{ new Date(ip.last_synced_at).toLocaleString() }}
+                        {{ formatDateTime(ip.last_synced_at) }}
                       </td>
                     </tr>
                   </tbody>

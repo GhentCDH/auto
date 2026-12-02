@@ -62,7 +62,9 @@ onMounted(async () => {
   <div class="flex min-h-screen flex-col bg-base-100">
     <NavBar v-if="!authEnabled || isAuthenticated" />
     <main :class="['flex-1', { 'container mx-auto': !fullWidth }]">
-      <router-view v-if="configReady" />
+      <!-- keyed on the path: detail pages load their entity once, so /images/a to
+           /images/b must mount a new page; query changes (list filters) keep it -->
+      <router-view v-if="configReady" :key="$route.path" />
       <div
         v-else-if="configFailed"
         class="flex h-64 items-center justify-center text-error"

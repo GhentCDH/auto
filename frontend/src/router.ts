@@ -111,6 +111,19 @@ const routes = [
     path: '/graph',
     component: () => import('./views/graph/OrgGraphView.vue'),
   },
+  // Images
+  {
+    path: '/images',
+    component: () => import('./views/images/ImageOverview.vue'),
+  },
+  {
+    path: '/images/:id',
+    component: () => import('./views/images/ImageDetail.vue'),
+  },
+  {
+    path: '/vulnerabilities',
+    component: () => import('./views/images/VulnerabilityView.vue'),
+  },
   // Search
   {
     path: '/search',

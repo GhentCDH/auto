@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, type ComputedRef } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import { servicesApi, infraApi, healthchecksApi } from '@/api';
@@ -9,7 +9,6 @@ import type {
   CreateInfra,
   InfraRelation,
   CreateHealthcheck,
-  ImageRef,
 } from '@/types';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import StatusBadge from '@/components/common/StatusBadge.vue';
@@ -21,10 +20,11 @@ import ServiceForm from '@/components/forms/ServiceForm.vue';
 import InfraForm from '@/components/forms/InfraForm.vue';
 import LinkInfraForm from '@/components/forms/LinkInfraForm.vue';
 import { infraTypes } from '@/values';
-import { Plus, Edit, Link2Off, Package, Bell } from 'lucide-vue-next';
+import { Plus, Edit, Link2Off, Bell } from 'lucide-vue-next';
 import HealthcheckForm from '@/components/forms/HealthcheckForm.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
-import ImageRefBadge from '@/components/common/ImageRefBadge.vue';
+import ImageLinksCard from '@/components/images/ImageLinksCard.vue';
+import { formatDateTime } from '@/utils/dates';
 
 const route = useRoute();
 const router = useRouter();
@@ -57,15 +57,6 @@ const showUnlinkDialog = ref(false);
 const showCreateHealthModal = ref(false);
 
 const id = route.params.id as string;
-
-const imageRefs: ComputedRef<ImageRef[]> = computed(() => {
-  if (!service.value?.image_refs) return [];
-  try {
-    return JSON.parse(service.value.image_refs);
-  } catch {
-    return [];
-  }
-});
 
 async function loadData() {
   loading.value = true;
@@ -314,26 +305,22 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                 </div>
                 <div>
                   <div class="text-sm text-base-content/70">Created</div>
-                  <div>{{ new Date(service.created_at).toLocaleString() }}</div>
+                  <div>{{ formatDateTime(service.created_at) }}</div>
                 </div>
                 <div>
                   <div class="text-sm text-base-content/70">Updated</div>
-                  <div>{{ new Date(service.updated_at).toLocaleString() }}</div>
-                </div>
-                <div v-if="imageRefs.length > 0" class="md:col-span-2">
-                  <div class="text-sm text-base-content/70 mb-1">Images</div>
-                  <div class="flex flex-wrap gap-2">
-                    <ImageRefBadge
-                      v-for="ref in imageRefs"
-                      :key="ref.url"
-                      :image-ref="ref.url"
-                      :alias="ref.alias"
-                    />
-                  </div>
+                  <div>{{ formatDateTime(service.updated_at) }}</div>
                 </div>
               </div>
             </div>
           </div>
+
+          <ImageLinksCard
+            owner="services"
+            :owner-id="id"
+            :images="service.images"
+            @changed="loadData"
+          />
 
           <!-- Infrastructure Card -->
           <div class="card bg-base-200">
