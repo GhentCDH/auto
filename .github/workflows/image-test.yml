@@ -1,0 +1,14 @@
+name: Image test
+on:
+  push:
+    branches: [test/shared-workflow]
+
+jobs:
+  image:
+    permissions:
+      contents: read
+      packages: write
+    uses: GhentCDH/.github/.github/workflows/ghcr-publish.yaml@feat/build-revisions
+    with:
+      image: ghentcdh/auto-test
+      rebuild: true
