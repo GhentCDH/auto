@@ -4,6 +4,15 @@ export function shortRef(ref: string): string {
   return ref.replace(/^docker\.io\/library\//, '').replace(/^docker\.io\//, '');
 }
 
+/** `ghcr.io/ghentcdh/app` -> `ghentcdh/app`, `docker.io/library/php` -> `php`: the name
+ *  without its registry host, for places too narrow for the full reference. */
+export function bareRef(ref: string): string {
+  const short = shortRef(ref);
+  const [first, ...rest] = short.split('/');
+  const isHost = /[.:]/.test(first) || first === 'localhost';
+  return isHost && rest.length > 0 ? rest.join('/') : short;
+}
+
 /** The page of the application or service that runs an image. */
 export function ownerPath(type: string, id: string): string {
   return `/${type === 'application' ? 'applications' : 'services'}/${id}`;
