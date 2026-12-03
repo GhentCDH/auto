@@ -1,8 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { CircleAlert, CircleCheck, CircleHelp, Clock } from 'lucide-vue-next';
 import { formatDate } from '@/utils/dates';
 
-const props = defineProps<{ status: string; since?: string | null }>();
+/** `compact`: an icon with the label and explanation in a tooltip, for tables. */
+const props = defineProps<{
+  status: string;
+  since?: string | null;
+  compact?: boolean;
+}>();
+
+const icon = computed(() => {
+  switch (props.status) {
+    case 'current':
+      return { component: CircleCheck, class: 'text-success' };
+    case 'behind':
+      return { component: CircleAlert, class: 'text-warning' };
+    case 'pending':
+      return { component: Clock, class: 'text-base-content/50' };
+    default:
+      return { component: CircleHelp, class: 'text-base-content/50' };
+  }
+});
 
 const badgeClass = computed(() => {
   switch (props.status) {
@@ -51,6 +70,19 @@ const title = computed(() => {
 
 <template>
   <span
+    v-if="compact"
+    class="tooltip tooltip-left inline-flex shrink-0"
+    :data-tip="title ? `${label}. ${title}` : label"
+  >
+    <component
+      :is="icon.component"
+      class="w-4 h-4"
+      :class="icon.class"
+      :aria-label="label"
+    />
+  </span>
+  <span
+    v-else
     class="badge badge-sm whitespace-nowrap"
     :class="badgeClass"
     :title="title"

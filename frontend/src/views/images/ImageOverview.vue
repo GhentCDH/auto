@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { Icon } from '@iconify/vue';
 import { useRoute, useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 import { Search } from 'lucide-vue-next';
@@ -15,11 +16,30 @@ import PollButton from '@/components/images/PollButton.vue';
 import SeverityBadge from '@/components/images/SeverityBadge.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useImagePoll } from '@/composables/useImagePoll';
-import { ownerPath, shortRef } from '@/utils/images';
+import { useConfig } from '@/composables/useConfig';
+import { useStackIcons } from '@/composables/useStackIcons';
+import { bareRef, ownerPath } from '@/utils/images';
 
 const route = useRoute();
 const router = useRouter();
 const { canEdit } = useAuth();
+const { config } = useConfig();
+const { iconsReady, loadStackIcons, iconFor } = useStackIcons();
+
+const iconsEnabled = computed(() => config.value?.stack_icons_enabled ?? false);
+onMounted(() => {
+  if (iconsEnabled.value) loadStackIcons();
+});
+
+/** A runtime reads `php 8.2.35`: its name is the first word. */
+function runtimeName(runtime: string): string {
+  return runtime.split(' ')[0];
+}
+
+function runtimeIcon(runtime: string): string | undefined {
+  if (!iconsEnabled.value || !iconsReady.value) return undefined;
+  return iconFor(runtimeName(runtime));
+}
 
 const rows = ref<ImageUsage[]>([]);
 const loading = ref(true);
@@ -150,29 +170,31 @@ async function create(data: CreateImage) {
       message="No images found. Link an image on an application or service, with the tag it runs."
     />
     <div v-else class="overflow-x-auto">
-      <table class="table">
+      <table class="table table-fixed w-full min-w-[56rem]">
         <thead>
           <tr>
-            <th class="flex justify-start">
-              <span class="badge badge-sm badge-neutral">env</span>
-              <div class="ml-4">For</div>
+            <th class="w-[22%]">
+              <div class="flex justify-start">
+                <span class="badge badge-sm badge-neutral">env</span>
+                <div class="ml-4">For</div>
+              </div>
             </th>
-            <th>Image</th>
-            <th>Base</th>
+            <th class="w-[26%]">Image</th>
+            <th class="w-[22%]">Base</th>
             <th>Runtime</th>
             <th
-              class="text-right"
+              class="w-20 text-right"
               title="Fixable vulnerabilities in distro packages and runtimes"
             >
               System
             </th>
             <th
-              class="text-right"
+              class="w-16 text-right"
               title="Fixable vulnerabilities in lockfile dependencies"
             >
               App
             </th>
-            <th>Exploited</th>
+            <th class="w-24">Exploited</th>
           </tr>
         </thead>
         <tbody>
@@ -184,11 +206,12 @@ async function create(data: CreateImage) {
             @click="router.push(`/images/${row.image_id}`)"
           >
             <td class="font-medium">
-              <div class="flex items-center gap-x-5 whitespace-nowrap">
+              <div class="flex items-center gap-x-5 min-w-0">
                 <EnvironmentBadge :environment="row.environment" />
                 <router-link
                   :to="ownerPath(row.entity_type, row.entity_id)"
-                  class="link link-hover"
+                  class="link link-hover truncate"
+                  :title="row.entity_name"
                   @click.stop
                 >
                   {{ row.entity_name }}
@@ -196,8 +219,8 @@ async function create(data: CreateImage) {
               </div>
             </td>
             <td class="font-mono text-sm">
-              <div class="whitespace-nowrap">
-                {{ shortRef(row.image_name) }}:{{ row.tag }}
+              <div class="truncate" :title="`${row.image_name}:${row.tag}`">
+                {{ bareRef(row.image_name) }}:{{ row.tag }}
               </div>
               <span
                 v-if="row.poll_error"
@@ -208,18 +231,36 @@ async function create(data: CreateImage) {
               </span>
             </td>
             <td>
-              <div class="flex items-center gap-2 whitespace-nowrap">
-                <span class="font-mono text-sm">{{
-                  row.base ? shortRef(row.base) : '-'
-                }}</span>
+              <div class="flex items-center gap-2 min-w-0">
                 <BaseStatusBadge
+                  compact
                   :status="row.base_status"
                   :since="row.behind_since"
                 />
+                <span
+                  class="font-mono text-sm truncate"
+                  :title="row.base ?? undefined"
+                  >{{ row.base ? bareRef(row.base) : '-' }}</span
+                >
               </div>
             </td>
-            <td class="text-sm whitespace-nowrap">
-              {{ row.runtimes.join(', ') || '-' }}
+            <td class="text-sm">
+              <div v-if="row.runtimes.length" class="flex flex-col gap-0.5">
+                <div
+                  v-for="runtime in row.runtimes"
+                  :key="runtime"
+                  class="flex items-center gap-1.5 min-w-0"
+                  :title="runtime"
+                >
+                  <Icon
+                    v-if="runtimeIcon(runtime)"
+                    :icon="runtimeIcon(runtime)!"
+                    class="w-4 h-4 shrink-0"
+                  />
+                  <span class="truncate">{{ runtime }}</span>
+                </div>
+              </div>
+              <span v-else class="text-base-content/50">-</span>
             </td>
             <td class="text-right font-mono">{{ row.fixable_system }}</td>
             <td class="text-right font-mono">{{ row.fixable_app }}</td>
