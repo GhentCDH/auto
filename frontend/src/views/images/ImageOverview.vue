@@ -18,7 +18,7 @@ import { useAuth } from '@/composables/useAuth';
 import { useImagePoll } from '@/composables/useImagePoll';
 import { useConfig } from '@/composables/useConfig';
 import { useStackIcons } from '@/composables/useStackIcons';
-import { bareRef, ownerPath } from '@/utils/images';
+import { bareRef } from '@/utils/images';
 
 const route = useRoute();
 const router = useRouter();
@@ -208,14 +208,9 @@ async function create(data: CreateImage) {
             <td class="font-medium">
               <div class="flex items-center gap-x-5 min-w-0">
                 <EnvironmentBadge :environment="row.environment" />
-                <router-link
-                  :to="ownerPath(row.entity_type, row.entity_id)"
-                  class="link link-hover truncate"
-                  :title="row.entity_name"
-                  @click.stop
-                >
+                <span class="truncate" :title="row.entity_name">
                   {{ row.entity_name }}
-                </router-link>
+                </span>
               </div>
             </td>
             <td class="font-mono text-sm">
