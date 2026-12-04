@@ -4,18 +4,27 @@ on:
   push:
     tags:
       - 'v*'
-
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # Weekly rebuild of the latest release with a fresh base image and OS packages.
+  # Only the image job runs: no new GitHub release, no new CLI binaries.
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild the latest release with fresh base image and packages
+        type: boolean
+        default: true
 
 jobs:
   image:
     name: Build and publish Image
     permissions: {contents: read, packages: write}
-    uses: GhentCDH/.github/workflows/ghcr-publish.yaml@v2
+    uses: GhentCDH/.github/.github/workflows/ghcr-publish.yaml@v2
     with:
       image: ghentcdh/auto
+      # Every run that is not a tag push is a rebuild, so a manual run never
+      # publishes an image of the main branch.
+      rebuild: ${{ github.event_name != 'push' }}
 
   generate-changelog:
     if: github.event_name == 'push'
@@ -42,7 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: write
 
     steps:
       - name: Create GitHub Release
