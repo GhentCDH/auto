@@ -7,7 +7,7 @@ on:
   # Weekly rebuild of the latest release with a fresh base image and OS packages.
   # Only the image job runs: no new GitHub release, no new CLI binaries.
   schedule:
-    - cron: '0 4 * * 1'
+    - cron: '12 12 * * 1'
   workflow_dispatch:
     inputs:
       rebuild:
