@@ -2,13 +2,13 @@
 import { ref, computed, onMounted } from 'vue';
 import { dashboardApi, healthchecksApi, imagesApi } from '@/api';
 import type { DashboardStats, Healthcheck, ImageUsage } from '@/types';
-import type { ComponentPublicInstance } from 'vue';
 import { useUptime } from '@/composables/useUptime';
+import { requireConfig } from '@/composables/useConfig';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
 import EnvironmentBadge from '@/components/common/EnvironmentBadge.vue';
-import { formatDate } from '@/utils/dates';
-import { bareRef } from '@/utils/images';
+import { formatDate, parseDate } from '@/utils/dates';
+import { bareRef, isOwnImage } from '@/utils/images';
 
 const stats = ref<DashboardStats | null>(null);
 const healthchecks = ref<Healthcheck[]>([]);
@@ -34,8 +34,12 @@ onMounted(async () => {
     ]);
     stats.value = dashStats;
     healthchecks.value = hcResponse.data;
+    const owners = requireConfig().images_owners;
     behindImages.value = images
-      .filter((row) => row.base_status === 'behind')
+      .filter(
+        (row) =>
+          row.base_status === 'behind' && isOwnImage(row.image_name, owners)
+      )
       .sort((a, b) =>
         (a.behind_since ?? '').localeCompare(b.behind_since ?? '')
       );
@@ -115,9 +119,9 @@ function entityBadgeClass(type: string): string {
 }
 
 function formatRelativeTime(dateStr: string): string {
-  const now = Date.now();
-  const then = new Date(dateStr).getTime();
-  const diffMs = now - then;
+  const then = parseDate(dateStr);
+  if (!then) return dateStr;
+  const diffMs = Date.now() - then.getTime();
   const mins = Math.floor(diffMs / 60000);
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins}m ago`;
@@ -133,21 +137,16 @@ function healthcheckTarget(hc: Healthcheck): string {
   return `/healthchecks/${hc.id}`;
 }
 
-const linkRef = ref<ComponentPublicInstance | null>(null);
-const textRef = ref<HTMLSpanElement | null>(null);
-const isOverflowing = ref(false);
-
-onMounted(() => {
-  const container = (linkRef.value?.$el as HTMLElement | undefined) ?? null;
-  const text = textRef.value;
-  if (container && text) {
-    const overflow = text.scrollWidth - container.clientWidth;
-    if (overflow > 0) {
-      isOverflowing.value = true;
-      text.style.setProperty('--scroll-dist', `-${overflow}px`);
-    }
-  }
-});
+/** Sets how far a healthcheck name scrolls on hover: only the part that does not fit. */
+function measureMarquee(event: MouseEvent) {
+  const container = event.currentTarget as HTMLElement;
+  const text = container.firstElementChild as HTMLElement | null;
+  if (!text) return;
+  const overflow = Math.max(0, text.scrollWidth - container.clientWidth);
+  container.classList.toggle('marquee-overflow', overflow > 0);
+  text.style.setProperty('--marquee-dist', `-${overflow}px`);
+  text.style.setProperty('--marquee-time', `${Math.max(2, overflow / 30)}s`);
+}
 </script>
 
 <template>
@@ -315,28 +314,24 @@ onMounted(() => {
             <div
               v-for="item in healthcheckStatuses"
               :key="item.healthcheck.id"
-              class="grid grid-cols-2 gap-2 py-2 border-b border-base-300"
+              class="flex items-center gap-3 py-2 border-b border-base-300"
             >
-              <div class="flex items-center justify-end overflow-hidden">
-                <router-link
-                  :to="healthcheckTarget(item.healthcheck)"
-                  class="link link-hover min-w-0 text-right marquee-container"
-                  :title="item.healthcheck.name"
-                >
-                  <span class="marquee-text">{{
-                    toTitleCase(item.healthcheck.name)
-                  }}</span>
-                </router-link>
-              </div>
-
-              <div
-                v-if="item.healthcheck.kuma_id"
-                class="max-w-100 md:max-w-50 lg:max-w-80 ml-1 h-4 block"
+              <router-link
+                :to="healthcheckTarget(item.healthcheck)"
+                class="link link-hover w-28 shrink-0 text-right marquee-container"
+                :title="item.healthcheck.name"
+                @mouseenter="measureMarquee"
               >
+                <span class="marquee-text">{{
+                  toTitleCase(item.healthcheck.name)
+                }}</span>
+              </router-link>
+
+              <div v-if="item.healthcheck.kuma_id" class="flex-1 min-w-0 h-4">
                 <HealthPlot
                   :kuma-id="item.healthcheck.kuma_id"
-                  :tick-width="6"
-                  :max-ticks="48"
+                  :tick-width="5"
+                  :max-ticks="120"
                 />
               </div>
             </div>
@@ -419,25 +414,33 @@ onMounted(() => {
 <style scoped>
 .marquee-container {
   overflow: hidden;
-  display: inline-block;
-  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.marquee-container.marquee-overflow:hover {
+  text-overflow: clip;
 }
 
 .marquee-text {
+  display: inline;
+}
+
+.marquee-container.marquee-overflow:hover .marquee-text {
   display: inline-block;
-  white-space: nowrap;
+  animation: marquee-scroll var(--marquee-time, 4s) ease-in-out infinite
+    alternate;
 }
 
-.marquee-container:hover .marquee-text {
-  animation: marquee-scroll 4s linear infinite;
-}
-
+/* Scroll right-aligned names from their start to their end and back. */
 @keyframes marquee-scroll {
-  0% {
+  0%,
+  15% {
     transform: translateX(0);
   }
+  85%,
   100% {
-    transform: translateX(-100%);
+    transform: translateX(var(--marquee-dist, 0));
   }
 }
 </style>

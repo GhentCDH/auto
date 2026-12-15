@@ -160,6 +160,10 @@ function nameOrFqdn(entity: BaseEntity): string {
           </div>
         </div>
       </div>
+
+      <div v-if="$slots.after" class="space-y-6 mt-6">
+        <slot name="after" :entity="entity" />
+      </div>
     </div>
 
     <Modal

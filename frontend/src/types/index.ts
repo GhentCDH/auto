@@ -892,6 +892,8 @@ export interface PublicConfig {
   options: Options;
   auth: PublicAuthConfig;
   stack_icons_enabled: boolean;
+  /** Registry users/orgs whose images we build, lowercase. Empty means all. */
+  images_owners: string[];
 }
 
 // Authentication ----------------------------------------------------------

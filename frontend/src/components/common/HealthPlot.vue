@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useUptime } from '@/composables/useUptime';
-import { formatDateTime } from '@/utils/dates';
+import { formatDateTime, parseDate } from '@/utils/dates';
 
 const props = withDefaults(
   defineProps<{
@@ -74,17 +74,9 @@ function barColorClass(status: number): string {
   return 'bg-neutral-content'; // gray-500 (maintenance)
 }
 
+/** Kuma sends heartbeat times in UTC as `2026-12-15 10:00:00.123`. */
 function formatHumanTime(input: string): string {
-  // Normalize to proper ISO format
-  const iso = input.replace(' ', 'T');
-
-  const date = new Date(iso);
-
-  if (isNaN(date.getTime())) {
-    return 'Invalid date';
-  }
-
-  return formatDateTime(date, true);
+  return parseDate(input) ? formatDateTime(input, true) : 'Invalid date';
 }
 </script>
 

@@ -54,6 +54,12 @@ pub struct Config {
     /// Where SBOMs and Grype's database are kept (`IMAGES_DIR`).
     #[serde(default = "default_images_dir")]
     pub images_dir: String,
+    /// Registry users or organizations whose images we build ourselves
+    /// (`IMAGES_OWNERS`, comma separated, e.g. `ghentcdh`). `ghentcdh` matches
+    /// `docker.io/ghentcdh/*` and `ghcr.io/ghentcdh/*`. Only their images show on the
+    /// dashboard's new base images list; empty shows all.
+    #[serde(default)]
+    pub images_owners: Option<String>,
     /// How many days before an infra's domain-resolved IPs are considered stale
     /// and re-resolved on read. Optional `INFRA_IP_REFRESH_DAYS` (default 10).
     #[serde(default = "default_infra_ip_refresh_days")]
@@ -137,6 +143,9 @@ pub struct PublicConfig {
     pub auth: PublicAuthConfig,
     /// Whether the frontend should match stack names to icons and render them.
     pub stack_icons_enabled: bool,
+    /// Registry users or organizations whose images we build (`images_owners`),
+    /// lowercase. Empty means all.
+    pub images_owners: Vec<String>,
 }
 
 /// Which auth methods are offered, so the login page renders the right options.
@@ -156,6 +165,15 @@ impl From<&Config> for PublicConfig {
                 oidc_enabled: c.auth_oidc_enabled,
             },
             stack_icons_enabled: c.stack_icons_enabled,
+            images_owners: c
+                .images_owners
+                .as_deref()
+                .unwrap_or_default()
+                .split(',')
+                .map(str::trim)
+                .filter(|owner| !owner.is_empty())
+                .map(str::to_lowercase)
+                .collect(),
         }
     }
 }

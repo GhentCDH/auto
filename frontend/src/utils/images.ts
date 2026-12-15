@@ -13,6 +13,15 @@ export function bareRef(ref: string): string {
   return isHost && rest.length > 0 ? rest.join('/') : short;
 }
 
+/** Whether an image belongs to one of `owners` (registry users or organizations):
+ *  `ghentcdh` matches `ghcr.io/ghentcdh/app` and `docker.io/ghentcdh/app`. No owners
+ *  matches every image. */
+export function isOwnImage(ref: string, owners: string[]): boolean {
+  if (owners.length === 0) return true;
+  const namespace = ref.toLowerCase().split('/')[1];
+  return namespace !== undefined && owners.includes(namespace);
+}
+
 /** The page of the application or service that runs an image. */
 export function ownerPath(type: string, id: string): string {
   return `/${type === 'application' ? 'applications' : 'services'}/${id}`;

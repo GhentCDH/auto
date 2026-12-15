@@ -28,6 +28,10 @@
 # syft_path = "syft"           # SYFT_PATH
 # grype_path = "grype"         # GRYPE_PATH
 # images_dir = "data/images"   # IMAGES_DIR: SBOMs and Grype's database (about 3.5 GB)
+# Registry users/orgs whose images you build yourself, comma separated. "ghentcdh" matches
+# docker.io/ghentcdh/* and ghcr.io/ghentcdh/*. The dashboard lists new base images only for
+# these; empty lists all.
+# images_owners = "ghentcdh"   # IMAGES_OWNERS
 
 # Render brand icons on stack pills by matching stack names to the bundled
 # Simple Icons set. Set false to disable; the frontend then skips loading the icon data entirely.
