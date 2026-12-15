@@ -64,7 +64,7 @@ import { Icon } from '@iconify/vue';
 import { useConfig } from '@/composables/useConfig';
 import { useStackIcons } from '@/composables/useStackIcons';
 import { infraTypes } from '@/values';
-import { Pin, ExternalLink, Plus, Edit, Link2Off, Bell } from 'lucide-vue-next';
+import { Pin, ExternalLink, Plus, Edit, Link2Off } from 'lucide-vue-next';
 import HealthcheckForm from '@/components/forms/HealthcheckForm.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
 import ImageLinksCard from '@/components/images/ImageLinksCard.vue';
@@ -1096,13 +1096,6 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                       <td>
                         <span class="flex items-center gap-1.5">
                           {{ h.name }}
-                          <span
-                            v-if="h.notifications"
-                            title="Notifications enabled"
-                            class="inline-flex"
-                          >
-                            <Bell class="w-3.5 h-3.5 text-primary shrink-0" />
-                          </span>
                         </span>
                       </td>
                       <td class="text-xs truncate max-w-50">

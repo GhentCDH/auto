@@ -242,7 +242,7 @@ impl Default for HealthcheckDefaults {
             timeout_seconds: 30,
             interval: 60,
             is_enabled: true,
-            notifications: true,
+            notifications: false,
             retry: 0,
             retry_interval: 60,
             request_body_encoding: "JSON".into(),

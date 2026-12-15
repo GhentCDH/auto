@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { dashboardApi, healthchecksApi } from '@/api';
-import type { DashboardStats, Healthcheck } from '@/types';
+import { dashboardApi, healthchecksApi, imagesApi } from '@/api';
+import type { DashboardStats, Healthcheck, ImageUsage } from '@/types';
 import type { ComponentPublicInstance } from 'vue';
 import { useUptime } from '@/composables/useUptime';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 import HealthPlot from '@/components/common/HealthPlot.vue';
-import { Bell } from 'lucide-vue-next';
-import { formatDate as formatDay } from '@/utils/dates';
+import EnvironmentBadge from '@/components/common/EnvironmentBadge.vue';
+import { formatDate } from '@/utils/dates';
+import { bareRef } from '@/utils/images';
 
 const stats = ref<DashboardStats | null>(null);
 const healthchecks = ref<Healthcheck[]>([]);
+const behindImages = ref<ImageUsage[]>([]);
 const loading = ref(true);
 const error = ref('');
 
@@ -25,12 +27,18 @@ function toTitleCase(input: string): string {
 
 onMounted(async () => {
   try {
-    const [dashStats, hcResponse] = await Promise.all([
+    const [dashStats, hcResponse, images] = await Promise.all([
       dashboardApi.getStats(),
       healthchecksApi.list({ per_page: 200, is_enabled: true }),
+      imagesApi.overview().catch(() => [] as ImageUsage[]),
     ]);
     stats.value = dashStats;
     healthchecks.value = hcResponse.data;
+    behindImages.value = images
+      .filter((row) => row.base_status === 'behind')
+      .sort((a, b) =>
+        (a.behind_since ?? '').localeCompare(b.behind_since ?? '')
+      );
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : 'Failed to load dashboard';
   } finally {
@@ -117,24 +125,6 @@ function formatRelativeTime(dateStr: string): string {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   return `${days}d ago`;
-}
-
-function formatDate(date: string | null): string {
-  if (!date) return 'N/A';
-  return formatDay(date);
-}
-
-function statusDotClass(status: HealthStatus): string {
-  switch (status) {
-    case 'up':
-      return 'bg-success';
-    case 'down':
-      return 'bg-error';
-    case 'pending':
-      return 'bg-warning';
-    default:
-      return 'bg-base-content/30';
-  }
 }
 
 function healthcheckTarget(hc: Healthcheck): string {
@@ -325,35 +315,23 @@ onMounted(() => {
             <div
               v-for="item in healthcheckStatuses"
               :key="item.healthcheck.id"
-              class="grid grid-cols-3 gap-2 py-2 border-b border-base-300"
+              class="grid grid-cols-2 gap-2 py-2 border-b border-base-300"
             >
-              <!-- Status dot -->
-              <div class="flex items-center justify-end gap-2 overflow-hidden">
-                <span
-                  class="w-2.5 h-2.5 rounded-full shrink-0"
-                  :class="statusDotClass(item.status)"
-                />
+              <div class="flex items-center justify-end overflow-hidden">
                 <router-link
                   :to="healthcheckTarget(item.healthcheck)"
                   class="link link-hover min-w-0 text-right marquee-container"
+                  :title="item.healthcheck.name"
                 >
                   <span class="marquee-text">{{
                     toTitleCase(item.healthcheck.name)
                   }}</span>
                 </router-link>
-                <span
-                  v-if="item.healthcheck.notifications"
-                  title="Notifications enabled"
-                  class="inline-flex shrink-0"
-                >
-                  <Bell class="w-3.5 h-3.5 text-primary" />
-                </span>
               </div>
 
-              <!-- Sparkline -->
               <div
                 v-if="item.healthcheck.kuma_id"
-                class="col-span-2 max-w-100 md:max-w-50 lg:max-w-80 xl:max-w-80 ml-1 h-4 shrink-0 block"
+                class="max-w-100 md:max-w-50 lg:max-w-80 ml-1 h-4 block"
               >
                 <HealthPlot
                   :kuma-id="item.healthcheck.kuma_id"
@@ -366,30 +344,35 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Two-column: Expiring Domains + Recent Activity -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Expiring Domains -->
         <div class="card bg-base-200">
           <div class="card-body">
-            <h2 class="card-title text-warning">Expiring Domains (90 days)</h2>
-            <div
-              v-if="stats.expiring_domains.length === 0"
-              class="text-base-content/70"
-            >
-              No domains expiring soon
+            <h2 class="card-title text-warning">New Base Images</h2>
+            <div v-if="behindImages.length === 0" class="text-base-content/70">
+              All images run on their latest base
             </div>
             <ul v-else class="space-y-2">
               <li
-                v-for="d in stats.expiring_domains"
-                :key="d.id"
-                class="flex justify-between items-center"
+                v-for="row in behindImages"
+                :key="`${row.entity_id}-${row.image_id}`"
+                class="flex items-center gap-2"
               >
-                <router-link :to="`/domains/${d.id}`" class="link link-hover">{{
-                  d.name
-                }}</router-link>
-                <span class="badge badge-warning">{{
-                  formatDate(d.expires_at)
-                }}</span>
+                <EnvironmentBadge :environment="row.environment" />
+                <router-link
+                  :to="`/images/${row.image_id}`"
+                  class="link link-hover truncate min-w-0 flex-1"
+                  :title="`${row.image_name}:${row.tag} (base ${row.base ?? 'unknown'})`"
+                  >{{ row.entity_name }}
+                  <span class="font-mono text-xs text-base-content/60"
+                    >{{ bareRef(row.image_name) }}:{{ row.tag }}</span
+                  ></router-link
+                >
+                <span
+                  v-if="row.behind_since"
+                  class="badge badge-warning badge-sm shrink-0"
+                  :title="`New base since ${formatDate(row.behind_since)}`"
+                  >{{ formatDate(row.behind_since) }}</span
+                >
               </li>
             </ul>
           </div>

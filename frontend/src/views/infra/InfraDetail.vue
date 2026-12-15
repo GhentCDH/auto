@@ -19,7 +19,6 @@ import Modal from '@/components/common/Modal.vue';
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 import InfraForm from '@/components/forms/InfraForm.vue';
 import { infraTypes } from '@/values';
-import { Bell } from 'lucide-vue-next';
 import { formatDateTime } from '@/utils/dates';
 
 const route = useRoute();
@@ -398,13 +397,6 @@ onUnmounted(() => document.removeEventListener('keydown', handleGlobalKeydown));
                       >
                         {{ item.healthcheck.name }}
                       </router-link>
-                      <span
-                        v-if="item.healthcheck.notifications"
-                        title="Notifications enabled"
-                        class="inline-flex shrink-0"
-                      >
-                        <Bell class="w-3.5 h-3.5 text-primary" />
-                      </span>
                     </div>
                     <div
                       class="flex max-md:flex-row-reverse items-order items-center gap-2 pl-4"
